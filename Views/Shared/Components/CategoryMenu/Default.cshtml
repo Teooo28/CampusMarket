@@ -1,0 +1,24 @@
+﻿@model IEnumerable<CampusMarket.Models.Category>
+
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" id="categoriesDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-grid me-1"></i>Categories
+    </a>
+    <ul class="dropdown-menu shadow-sm" aria-labelledby="categoriesDropdown">
+        @if (!Model.Any())
+        {
+            <li><span class="dropdown-item text-muted">No categories yet</span></li>
+        }
+        else
+        {
+            @foreach (var category in Model)
+            {
+                <li>
+                    <a class="dropdown-item" asp-controller="Home" asp-action="Index" asp-route-categoryId="@category.Id">
+                        @category.Name
+                    </a>
+                </li>
+            }
+        }
+    </ul>
+</li>

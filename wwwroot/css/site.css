@@ -1,31 +1,49 @@
+:root {
+    --campus-primary: #1e3a5f;
+    --campus-accent: #2b6cb0;
+}
+
 html {
-  font-size: 14px;
+    font-size: 14px;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+    html {
+        font-size: 16px;
+    }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+.bg-campus {
+    background-color: var(--campus-primary);
 }
 
-html {
-  position: relative;
-  min-height: 100%;
+.navbar .nav-link {
+    transition: opacity 0.2s ease-in-out;
 }
 
-body {
-  margin-bottom: 60px;
+    .navbar .nav-link:hover {
+        opacity: 0.85;
+    }
+
+/* Hero banner pentru Homepage */
+.campus-hero {
+    background: linear-gradient(135deg, var(--campus-primary) 0%, var(--campus-accent) 100%);
+    color: #ffffff;
+    border-radius: 0.75rem;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* Pregătit pentru cardurile de anunțuri din Sprint 2 (dimensiune uniformă a imaginilor) */
+.listing-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+    .listing-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12) !important;
+    }
+
+.listing-card-img {
+    height: 220px;
+    width: 100%;
+    object-fit: cover;
 }
