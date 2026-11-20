@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using CampusMarket.Models;
+using Microsoft.AspNetCore.Identity;
 
 namespace CampusMarket.Data;
 
@@ -24,7 +25,7 @@ public static class RoleSeeder
     public static async Task SeedAdminAsync(IServiceProvider services)
     {
         // UserManager creates users and assigns roles to them.
-        var userManager = services.GetRequiredService<UserManager<IdentityUser>>();
+        var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
         var config = services.GetRequiredService<IConfiguration>();
 
         // Admin credentials come from appsettings.json (section "AdminUser"); skip seeding if they are missing.
@@ -40,7 +41,7 @@ public static class RoleSeeder
         if (admin is null)
         {
             // EmailConfirmed = true, because login requires a confirmed account (RequireConfirmedAccount).
-            admin = new IdentityUser { UserName = email, Email = email, EmailConfirmed = true };
+            admin = new ApplicationUser { UserName = email, Email = email, EmailConfirmed = true };
             var result = await userManager.CreateAsync(admin, password);
             if (!result.Succeeded)
             {
