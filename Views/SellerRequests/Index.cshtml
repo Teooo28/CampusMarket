@@ -1,0 +1,68 @@
+﻿@using CampusMarket.Data
+@using CampusMarket.Models.Enums
+@model IEnumerable<CampusMarket.Models.SellerRequest>
+
+@{
+    ViewData["Title"] = "Become a seller";
+    var hasPending = Model.Any(r => r.Status == RequestStatus.Pending);
+    var isSeller = User.IsInRole(AppRoles.Seller);
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (isSeller)
+{
+    <div class="alert alert-info">You are already a seller.</div>
+}
+else if (hasPending)
+{
+    <div class="alert alert-warning">Your request is waiting for approval.</div>
+}
+else
+{
+    <!-- Request form: shown only when the user can send a new request. -->
+    <form asp-action="Create" method="post" class="mb-4">
+        <div class="mb-3">
+            <label for="Reason" class="form-label">Why do you want to become a seller? (optional)</label>
+            <textarea id="Reason" name="Reason" class="form-control" rows="3" maxlength="500"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Request seller role</button>
+    </form>
+}
+
+<h2>My requests</h2>
+@if (!Model.Any())
+{
+    <p>You have not sent any requests yet.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Sent on</th>
+                <th>Reason</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var request in Model)
+            {
+                <tr>
+                    <td>@request.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@request.Reason</td>
+                    <td>@request.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
