@@ -1,5 +1,6 @@
 @page
 @model IndexModel
+@using CampusMarket.Data
 @{
     ViewData["Title"] = "Profile";
     ViewData["ActivePage"] = ManageNavPages.Index;
@@ -24,6 +25,20 @@
         </form>
     </div>
 </div>
+
+@* Seller role section: shown only to logged-in regular users and sellers *@
+@if (User.IsInRole(AppRoles.Seller))
+{
+    <div class="alert alert-info mt-4">You are a seller.</div>
+}
+else if (User.IsInRole(AppRoles.User))
+{
+    <div class="mt-4">
+        <h4>Seller account</h4>
+        <p>Want to sell items on Campus Market? Send a request to the administrator.</p>
+        <a class="btn btn-outline-primary" asp-area="" asp-controller="SellerRequests" asp-action="Index">Request seller role</a>
+    </div>
+}
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
