@@ -14,6 +14,13 @@
             <a class="nav-link text-dark" asp-controller="SellerRequests" asp-action="Index">Become a seller</a>
         </li>
     }
+    @* Link visible only to administrators *@
+    if (User.IsInRole(AppRoles.Admin))
+    {
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-controller="AdminSellerRequests" asp-action="Index">Seller requests</a>
+        </li>
+    }
     <li class="nav-item">
         <a  class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Hello @User.Identity?.Name!</a>
     </li>
