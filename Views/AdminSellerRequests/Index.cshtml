@@ -1,0 +1,61 @@
+﻿@using CampusMarket.Models.Enums
+@model IEnumerable<CampusMarket.Models.SellerRequest>
+
+@{
+    ViewData["Title"] = "Seller requests";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (!Model.Any())
+{
+    <p>There are no requests yet.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Reason</th>
+                <th>Sent on</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var request in Model)
+            {
+                <tr>
+                    <td>@request.User?.FullName</td>
+                    <td>@request.User?.Email</td>
+                    <td>@request.Reason</td>
+                    <td>@request.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@request.Status</td>
+                    <td>
+                        @if (request.Status == RequestStatus.Pending)
+                        {
+                            <!-- Actions are shown only for Pending requests. -->
+                            <form asp-action="Approve" asp-route-id="@request.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                            </form>
+                            <form asp-action="Reject" asp-route-id="@request.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
