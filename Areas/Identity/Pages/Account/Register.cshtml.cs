@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
 using CampusMarket.Models;
+using CampusMarket.Data;
 
 namespace CampusMarket.Areas.Identity.Pages.Account;
 
@@ -79,6 +80,12 @@ public class RegisterModel : PageModel
         [Display(Name = "Email")]
         public string Email { get; set; } = default!;
 
+        // Full name entered by the user on the registration form (required, max 100 characters).
+        [Required]
+        [StringLength(100)]
+        [Display(Name = "Full name")]
+        public string FullName { get; set; } = default!;
+
         /// <summary>
         ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
         ///     directly from your code. This API may change or be removed in future releases.
@@ -113,6 +120,8 @@ public class RegisterModel : PageModel
         if (ModelState.IsValid)
         {
             var user = CreateUser();
+            // Copy the full name from the form to the new user.
+            user.FullName = Input.FullName;
 
             await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
             await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
@@ -121,6 +130,9 @@ public class RegisterModel : PageModel
             if (result.Succeeded)
             {
                 _logger.LogInformation("User created a new account with password.");
+
+                // Every new account starts with the default "User" role.
+                await _userManager.AddToRoleAsync(user, AppRoles.User);
 
                 var userId = await _userManager.GetUserIdAsync(user);
                 var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
