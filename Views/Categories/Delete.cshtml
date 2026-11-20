@@ -1,0 +1,31 @@
+﻿@model CampusMarket.Models.Category
+
+@{
+    ViewData["Title"] = "Delete Category";
+}
+
+<div class="container mt-4" style="max-width: 600px;">
+    <h2 class="text-danger mb-3">Delete Category</h2>
+
+    <div class="card border-danger p-4 shadow-sm">
+        <p class="fs-5">Are you sure you want to delete the category <strong>@Model.Name</strong>?</p>
+
+        @if (Model.Listings.Any())
+        {
+            <div class="alert alert-danger">
+                <strong>Warning:</strong> This category currently contains <strong>@Model.Listings.Count</strong> listing(s).
+                Deleting this category will <strong>permanently delete all associated listings</strong> (cascade delete).
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">This category currently has no listings.</p>
+        }
+
+        <form asp-action="Delete" method="post" class="d-flex justify-content-between mt-3">
+            <input type="hidden" asp-for="Id" />
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        </form>
+    </div>
+</div>
