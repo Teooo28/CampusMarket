@@ -40,8 +40,8 @@ public static class RoleSeeder
         var admin = await userManager.FindByEmailAsync(email);
         if (admin is null)
         {
-            // EmailConfirmed = true, because login requires a confirmed account (RequireConfirmedAccount).
-            admin = new ApplicationUser { UserName = email, Email = email, EmailConfirmed = true };
+            // Mark the email as confirmed so the seeded admin can log in without any email flow.
+            admin = new ApplicationUser { UserName = email, Email = email, EmailConfirmed = true, FullName = "Administrator" };
             var result = await userManager.CreateAsync(admin, password);
             if (!result.Succeeded)
             {
