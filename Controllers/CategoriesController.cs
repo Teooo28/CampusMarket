@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CampusMarket.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = AppRoles.Admin)]
     public class CategoriesController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -19,7 +19,7 @@ namespace CampusMarket.Controllers
         // GET: /Categories
         public async Task<IActionResult> Index()
         {
-            // Include(c => c.Listings) aduce și anunțurile ca să putem afișa câte sunt în fiecare categorie
+            // Include(c => c.Listings) also loads the listings so we can show how many each category has
             var categories = await _context.Categories
                 .Include(c => c.Listings)
                 .OrderBy(c => c.Name)
@@ -41,23 +41,16 @@ namespace CampusMarket.Controllers
         {
             category.Name = category.Name?.Trim() ?? string.Empty;
 
-            // Check 3: Validare nume unic (case-insensitive)
-            if (!string.IsNullOrEmpty(category.Name))
+            if (await CategoryNameExistsAsync(category.Name))
             {
-                bool alreadyExists = await _context.Categories
-                    .AnyAsync(c => c.Name.ToLower() == category.Name.ToLower());
-
-                if (alreadyExists)
-                {
-                    ModelState.AddModelError("Name", "A category with this name already exists.");
-                }
+                ModelState.AddModelError("Name", "A category with this name already exists.");
             }
 
             if (ModelState.IsValid)
             {
                 _context.Categories.Add(category);
                 await _context.SaveChangesAsync();
-                TempData["SuccessMessage"] = $"Category '{category.Name}' was created successfully.";
+                TempData["Success"] = $"Category '{category.Name}' was created successfully.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -84,16 +77,10 @@ namespace CampusMarket.Controllers
 
             category.Name = category.Name?.Trim() ?? string.Empty;
 
-            // Check 3: Validare nume unic, excluzând categoria curentă (c.Id != category.Id)
-            if (!string.IsNullOrEmpty(category.Name))
+            // The current category is excluded, otherwise it would conflict with its own name
+            if (await CategoryNameExistsAsync(category.Name, category.Id))
             {
-                bool alreadyExists = await _context.Categories
-                    .AnyAsync(c => c.Id != category.Id && c.Name.ToLower() == category.Name.ToLower());
-
-                if (alreadyExists)
-                {
-                    ModelState.AddModelError("Name", "A category with this name already exists.");
-                }
+                ModelState.AddModelError("Name", "A category with this name already exists.");
             }
 
             if (ModelState.IsValid)
@@ -104,14 +91,14 @@ namespace CampusMarket.Controllers
                 existingCategory.Name = category.Name;
                 await _context.SaveChangesAsync();
 
-                TempData["SuccessMessage"] = $"Category '{existingCategory.Name}' was updated successfully.";
+                TempData["Success"] = $"Category '{existingCategory.Name}' was updated successfully.";
                 return RedirectToAction(nameof(Index));
             }
 
             return View(category);
         }
 
-        // GET: /Categories/Delete/5
+        // GET: /Categories/Delete/5 (confirmation page only, nothing is deleted here)
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null) return NotFound();
@@ -126,6 +113,8 @@ namespace CampusMarket.Controllers
         }
 
         // POST: /Categories/Delete/5
+        // [ActionName("Delete")] keeps the URL as "Delete" while the C# method needs a different name,
+        // because it would otherwise have the same signature as the GET method above.
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -139,16 +128,24 @@ namespace CampusMarket.Controllers
                 int deletedListingsCount = category.Listings.Count;
                 string categoryName = category.Name;
 
-                // Check 4: Cascade Delete șterge automat categoria + toate anunțurile asociate
+                // Cascade delete (configured in ApplicationDbContext) removes the category and all its listings
                 _context.Categories.Remove(category);
                 await _context.SaveChangesAsync();
 
-                TempData["SuccessMessage"] = deletedListingsCount > 0
+                TempData["Success"] = deletedListingsCount > 0
                     ? $"Category '{categoryName}' and {deletedListingsCount} associated listing(s) were deleted."
                     : $"Category '{categoryName}' was deleted successfully.";
             }
 
             return RedirectToAction(nameof(Index));
+        }
+
+        // Category names must be unique. SQL Server comparison is case-insensitive by default.
+        private Task<bool> CategoryNameExistsAsync(string name, int? excludeId = null)
+        {
+            if (string.IsNullOrEmpty(name)) return Task.FromResult(false);
+
+            return _context.Categories.AnyAsync(c => c.Name == name && c.Id != excludeId);
         }
     }
 }
