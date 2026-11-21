@@ -10,15 +10,6 @@
 
 <h1>@ViewData["Title"]</h1>
 
-@if (TempData["Success"] != null)
-{
-    <div class="alert alert-success">@TempData["Success"]</div>
-}
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger">@TempData["Error"]</div>
-}
-
 @if (isSeller)
 {
     <div class="alert alert-info">You are already a seller.</div>

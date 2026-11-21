@@ -1,0 +1,64 @@
+# Campus Market – Project Conventions
+
+Read this file completely before writing or changing any code in this repository.
+These rules exist so that code written by different people (and by different AI tools) fits together.
+
+## Stack
+ASP.NET Core MVC (.NET 10), C#, Entity Framework Core, SQL Server (LocalDB), ASP.NET Core Identity, Razor views, Bootstrap 5.
+
+## 1. Language
+- ALL code, comments, class/method/variable names, table/column names, UI texts, validation messages and commit messages are in **English**.
+- No Romanian text anywhere in the repository (except the report, which is not in the repo).
+
+## 2. Git
+- Never commit directly to `main`. One branch per task: `feature/...`, `fix/...`, `refactor/...`.
+- Pull `main` before starting a branch. Open a Pull Request to `main`; the other team member reviews and approves.
+- Commit message style: `feat: ...`, `fix: ...`, `refactor: ...`, `docs: ...`.
+
+## 3. Things that ALREADY exist – reuse them, never recreate them
+- `Data/AppRoles.cs` – role names (`AppRoles.Admin`, `AppRoles.User`, `AppRoles.Seller`).
+  Always write `[Authorize(Roles = AppRoles.Admin)]` and `User.IsInRole(AppRoles.Seller)`. **Never** write role names as plain strings.
+- `Data/ApplicationDbContext.cs` – single DbContext. Relationships and delete behaviors are configured in `OnModelCreating`.
+- `Models/ApplicationUser.cs` – the user class (extends `IdentityUser`). Never create another user class.
+- `Models/Enums/AppEnums.cs` – `ProductCondition`, `ListingStatus`, `RequestStatus`.
+- `Views/Shared/_Layout.cshtml` – the layout. Add navigation links there; do not create another layout.
+- `Views/Shared/_Alerts.cshtml` – shows messages from `TempData["Success"]` and `TempData["Error"]`. It is rendered by the layout.
+- `ViewComponents/CategoryMenuViewComponent` – dynamic category menu in the navbar.
+- Admin and seller-request flow: `SellerRequestsController`, `AdminSellerRequestsController`.
+
+## 4. Messages to the user
+- After a successful POST use `TempData["Success"] = "..."`; for errors use `TempData["Error"] = "..."`.
+- Do NOT add your own alert blocks for these keys inside views – the layout already displays them.
+
+## 5. Controllers
+- Inject `ApplicationDbContext` through the constructor.
+- Protect with `[Authorize(Roles = AppRoles.X)]` (class or action level).
+- Every POST action has `[HttpPost]` and `[ValidateAntiForgeryToken]`.
+- Use Post/Redirect/Get: after a successful POST return `RedirectToAction(...)`, never `View(...)`.
+- State-changing actions (create, edit, delete, approve, add to cart...) are always POST, never GET.
+- Validate in the controller too (`ModelState.IsValid`), not only in the browser.
+- Get the current user id with `User.FindFirstValue(ClaimTypes.NameIdentifier)`.
+
+## 6. Models, forms and ViewModels
+- Forms that receive user input use a **ViewModel** (`Models/ViewModels/`), not the entity directly, whenever the entity has fields the user must not set (Status, SellerId, CreatedAt, AverageRating, ImagePath...).
+- If an entity is used directly in a POST action, restrict it with `[Bind("Field1,Field2")]`.
+- `[Required]` has no effect on non-nullable value types (`int`, `decimal`, enums). For "required" numeric/enum fields in a ViewModel use nullable types (`decimal?`, `int?`) together with `[Required]`.
+- Listing image upload: the ViewModel has an `IFormFile` property; the controller saves the file under `wwwroot/uploads/` and stores the path in `Listing.ImagePath`.
+- Any change to a model requires a new EF migration (`Add-Migration <Name>` in Package Manager Console). Tell the team before creating one, to avoid conflicting migrations.
+
+## 7. Views
+- Do NOT wrap view content in `<div class="container">`; the layout already provides the container.
+- Use Bootstrap 5 classes. Custom styles go in `wwwroot/css/site.css`.
+- Forms: `asp-action`, `asp-for`, `asp-validation-for`, and at the end `@section Scripts { <partial name="_ValidationScriptsPartial" /> }` for client-side validation.
+- Every page must be reachable through a link or button (no page that can only be opened by typing the URL).
+
+## 8. Database
+- Never delete or edit existing migration files. Only add new ones.
+- Unique constraints are configured in `OnModelCreating` (e.g. category name, favorite per user+listing).
+- Only listings with `Status == ListingStatus.Approved` are visible to visitors and in the catalog.
+
+## 9. Do not
+- Do not rename or move existing files/classes without telling the team.
+- Do not change `Program.cs`, `ApplicationDbContext.cs` or `_Layout.cshtml` for unrelated reasons.
+- Do not commit passwords, API keys or tokens (use User Secrets for the AI API key).
+- Do not leave unused `using` lines, commented-out code or Romanian comments.

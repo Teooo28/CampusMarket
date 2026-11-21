@@ -25,14 +25,14 @@ html {
         opacity: 0.85;
     }
 
-/* Hero banner pentru Homepage */
+/* Hero banner for the Home page */
 .campus-hero {
     background: linear-gradient(135deg, var(--campus-primary) 0%, var(--campus-accent) 100%);
     color: #ffffff;
     border-radius: 0.75rem;
 }
 
-/* Pregătit pentru cardurile de anunțuri din Sprint 2 (dimensiune uniformă a imaginilor) */
+/* Prepared for the listing cards (uniform image size) */
 .listing-card {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
