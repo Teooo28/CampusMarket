@@ -58,7 +58,7 @@ namespace CampusMarket.Controllers
         {
             if (model.ImageFile != null)
             {
-                ValidateImageFile(model.ImageFile, nameof(model.ImageFile));
+                await ValidateImageFileAsync(model.ImageFile, nameof(model.ImageFile));
             }
 
             if (!ModelState.IsValid)
@@ -90,7 +90,17 @@ namespace CampusMarket.Controllers
             };
 
             _context.Listings.Add(listing);
-            await _context.SaveChangesAsync();
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch
+            {
+                // Do not leave an orphan image on disk if the listing could not be saved
+                DeleteLocalImage(imagePath);
+                throw;
+            }
 
             TempData["Success"] = "Your listing has been submitted and is pending admin approval.";
             return RedirectToAction(nameof(MyListings));
@@ -138,7 +148,7 @@ namespace CampusMarket.Controllers
 
             if (model.NewImageFile != null)
             {
-                ValidateImageFile(model.NewImageFile, nameof(model.NewImageFile));
+                await ValidateImageFileAsync(model.NewImageFile, nameof(model.NewImageFile));
             }
 
             if (!ModelState.IsValid)
@@ -148,10 +158,14 @@ namespace CampusMarket.Controllers
                 return View(model);
             }
 
+            // The old image is deleted only after the changes are saved, so a failed save never loses it
+            string? oldImagePath = null;
+            string? newImagePath = null;
             if (model.NewImageFile != null)
             {
-                DeleteLocalImage(listing.ImagePath);
-                listing.ImagePath = await SaveAndResizeImageAsync(model.NewImageFile);
+                oldImagePath = listing.ImagePath;
+                newImagePath = await SaveAndResizeImageAsync(model.NewImageFile);
+                listing.ImagePath = newImagePath;
             }
 
             listing.Title = model.Title.Trim();
@@ -163,7 +177,17 @@ namespace CampusMarket.Controllers
             listing.Status = ListingStatus.Pending;
             listing.AdminFeedback = null;
 
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch
+            {
+                DeleteLocalImage(newImagePath);
+                throw;
+            }
+
+            DeleteLocalImage(oldImagePath);
 
             TempData["Success"] = "Your listing was updated and sent back to Pending for admin approval.";
             return RedirectToAction(nameof(MyListings));
@@ -216,17 +240,31 @@ namespace CampusMarket.Controllers
                 .ToListAsync();
         }
 
-        private void ValidateImageFile(IFormFile file, string fieldName)
+        private async Task ValidateImageFileAsync(IFormFile file, string fieldName)
         {
             var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
             if (!AllowedExtensions.Contains(extension))
             {
                 ModelState.AddModelError(fieldName, "Only .jpg, .jpeg, .png, and .webp image files are allowed.");
+                return;
             }
 
             if (file.Length > MaxFileSizeBytes)
             {
                 ModelState.AddModelError(fieldName, "Image size cannot exceed 5 MB.");
+                return;
+            }
+
+            // The extension can be faked, so check that the content is really a readable image.
+            // ImageSharp throws different exception types for unknown and corrupt files, so any failure means "not a valid image".
+            try
+            {
+                using var stream = file.OpenReadStream();
+                await Image.IdentifyAsync(stream);
+            }
+            catch (Exception)
+            {
+                ModelState.AddModelError(fieldName, "The selected file is not a valid image.");
             }
         }
 

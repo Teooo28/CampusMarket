@@ -1,5 +1,6 @@
 ﻿@model IEnumerable<CampusMarket.Models.Listing>
 @using CampusMarket.Models.Enums
+@using CampusMarket.Helpers
 
 @{
     ViewData["Title"] = "My Listings";
@@ -44,7 +45,7 @@ else
                         </div>
 
                         <p class="text-muted small mb-2">
-                            @item.Category?.Name &bull; @item.Condition
+                            @item.Category?.Name &bull; @item.Condition.GetDisplayName()
                         </p>
 
                         <p class="fw-bold text-primary fs-5 mb-2">
