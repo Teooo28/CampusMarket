@@ -1,0 +1,142 @@
+﻿@model CampusMarket.Models.ViewModels.ListingDetailsViewModel
+@using CampusMarket.Models.Enums
+
+@{
+    ViewData["Title"] = Model.Listing.Title;
+    var item = Model.Listing;
+}
+
+<div class="mb-3">
+    <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Catalog
+    </a>
+</div>
+
+@if (Model.CanSeeStatusAndFeedback)
+{
+    <div class="card mb-4 border-secondary shadow-sm">
+        <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+            <div>
+                <span class="fw-semibold me-2">Listing Status:</span>
+                @if (item.Status == ListingStatus.Approved)
+                {
+                    <span class="badge bg-success">Approved</span>
+                }
+                else if (item.Status == ListingStatus.Pending)
+                {
+                    <span class="badge bg-warning text-dark">Pending</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">Rejected</span>
+                }
+            </div>
+
+            @if (Model.IsOwner)
+            {
+                <div class="d-flex gap-2">
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning">
+                        <i class="bi bi-pencil me-1"></i>Edit
+                    </a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-trash me-1"></i>Delete
+                    </a>
+                </div>
+            }
+        </div>
+
+        @if (item.Status == ListingStatus.Rejected && !string.IsNullOrWhiteSpace(item.AdminFeedback))
+        {
+            <div class="card-footer bg-danger-subtle text-danger-emphasis">
+                <strong>Rejection Feedback:</strong> @item.AdminFeedback
+            </div>
+        }
+    </div>
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="row g-0">
+        <div class="col-md-6">
+            <img src="@item.ImagePath" alt="@item.Title" class="img-fluid rounded-start w-100 h-100" style="object-fit: cover; max-height: 460px;" />
+        </div>
+        <div class="col-md-6">
+            <div class="card-body d-flex flex-column h-100 p-4">
+                <div class="d-flex gap-2 mb-2">
+                    <span class="badge bg-light text-dark border">@item.Category?.Name</span>
+                    <span class="badge bg-secondary">@item.Condition</span>
+                </div>
+
+                <h1 class="h3 fw-bold mb-2">@item.Title</h1>
+                <p class="fs-3 fw-bold text-primary mb-3">@item.Price.ToString("0.00") RON</p>
+
+                <div class="mb-3 small text-muted">
+                    <div class="mb-1">
+                        <i class="bi bi-person me-1"></i>
+                        <strong>Seller:</strong> @(string.IsNullOrWhiteSpace(item.Seller?.FullName) ? item.Seller?.Email : item.Seller.FullName)
+                    </div>
+                    <div class="mb-1">
+                        <i class="bi bi-box-seam me-1"></i>
+                        <strong>Availability:</strong>
+                        <span class="@(item.Stock > 0 ? "text-success fw-semibold" : "text-danger fw-semibold")">
+                            @(item.Stock > 0 ? $"In stock ({item.Stock} available)" : "Out of stock")
+                        </span>
+                    </div>
+                    <div>
+                        <i class="bi bi-calendar3 me-1"></i>
+                        <strong>Posted on:</strong> @item.CreatedAt.ToString("dd MMM yyyy")
+                    </div>
+                </div>
+
+                <hr />
+
+                <h2 class="h6 fw-bold">Description</h2>
+                <p class="card-text mb-4">@item.Description</p>
+
+                @if (item.Status == ListingStatus.Approved)
+                {
+                    <div class="mt-auto">
+                        <form asp-controller="Home" asp-action="AddToCart" method="post">
+                            <input type="hidden" name="listingId" value="@item.Id" />
+                            <button type="submit" class="btn btn-primary btn-lg w-100" @(item.Stock <= 0 ? "disabled" : null)>
+                                <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                            </button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4" id="reviews-section">
+            <div class="card-header bg-white fw-bold">
+                <i class="bi bi-star me-2 text-warning"></i>Reviews
+            </div>
+            <div class="card-body text-muted">
+                Reviews for this listing will be available soon.
+            </div>
+        </div>
+
+        <div class="card shadow-sm" id="faq-section">
+            <div class="card-header bg-white fw-bold">
+                <i class="bi bi-question-circle me-2 text-primary"></i>Frequently Asked Questions (FAQ)
+            </div>
+            <div class="card-body text-muted">
+                No FAQs have been added for this listing yet.
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm" id="ai-chat-section">
+            <div class="card-header bg-white fw-bold">
+                <i class="bi bi-robot me-2 text-success"></i>AI Product Assistant
+            </div>
+            <div class="card-body text-muted">
+                Ask questions about this listing. The AI assistant will be enabled in an upcoming sprint.
+            </div>
+        </div>
+    </div>
+</div>
