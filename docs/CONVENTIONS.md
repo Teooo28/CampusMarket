@@ -44,6 +44,8 @@ ASP.NET Core MVC (.NET 10), C#, Entity Framework Core, SQL Server (LocalDB), ASP
 - If an entity is used directly in a POST action, restrict it with `[Bind("Field1,Field2")]`.
 - `[Required]` has no effect on non-nullable value types (`int`, `decimal`, enums). For "required" numeric/enum fields in a ViewModel use nullable types (`decimal?`, `int?`) together with `[Required]`.
 - Listing image upload: the ViewModel has an `IFormFile` property; the controller saves the file under `wwwroot/uploads/` and stores the path in `Listing.ImagePath`.
+- Image processing uses **SkiaSharp** (MIT license). Do NOT add `SixLabors.ImageSharp`: version 4.x needs a license key at build time and `dotnet publish` / Docker build fails without it.
+- Enums shown to users: add `[Display(Name = "...")]` to the enum member and print it with `@value.GetDisplayName()` (from `CampusMarket.Helpers`), never `@value` directly (it would show "LikeNew").
 - Any change to a model requires a new EF migration (`Add-Migration <Name>` in Package Manager Console). Tell the team before creating one, to avoid conflicting migrations.
 
 ## 7. Views
@@ -57,7 +59,14 @@ ASP.NET Core MVC (.NET 10), C#, Entity Framework Core, SQL Server (LocalDB), ASP
 - Unique constraints are configured in `OnModelCreating` (e.g. category name, favorite per user+listing).
 - Only listings with `Status == ListingStatus.Approved` are visible to visitors and in the catalog.
 
-## 9. Do not
+## 9. Running and Docker
+- The project must start with `docker compose up --build` (see README.md). After adding packages or changing code, make sure the Docker build still succeeds (`dotnet publish -c Release` is used there).
+- Secrets and environment-specific values go in `.env` (ignored by Git); add new variables to `.env.example` and to `docker-compose.yml`.
+- Files uploaded at runtime live in `wwwroot/uploads/` (ignored by Git, stored in a Docker volume). `app.UseStaticFiles()` in `Program.cs` serves them: do not remove it.
+- Do not select related data you do not display (e.g. `.Include(l => l.Seller)` on public pages loads the whole user row).
+- Public pages must not show private data (email, phone) of other users.
+
+## 10. Do not
 - Do not rename or move existing files/classes without telling the team.
 - Do not change `Program.cs`, `ApplicationDbContext.cs` or `_Layout.cshtml` for unrelated reasons.
 - Do not commit passwords, API keys or tokens (use User Secrets for the AI API key).

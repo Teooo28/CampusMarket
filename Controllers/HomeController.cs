@@ -25,7 +25,6 @@ namespace CampusMarket.Controllers
 
             var query = _context.Listings
                 .Include(l => l.Category)
-                .Include(l => l.Seller)
                 .Where(l => l.Status == ListingStatus.Approved);
 
             string? selectedCategoryName = null;
