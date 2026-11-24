@@ -45,6 +45,8 @@ else
 }
 
 app.UseHttpsRedirection();
+// Serves files added at runtime (e.g. uploaded listing images in wwwroot/uploads); MapStaticAssets only knows build-time files.
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthorization();
