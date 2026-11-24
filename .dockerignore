@@ -1,0 +1,14 @@
+# Files that must not be sent to Docker when building the image
+**/bin/
+**/obj/
+.git/
+.gitignore
+.vs/
+.vscode/
+*.user
+Dockerfile
+.dockerignore
+docker-compose*.yml
+.env
+README.md
+docs/
