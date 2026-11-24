@@ -7,8 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
 
 namespace CampusMarket.Controllers
 {
@@ -58,7 +57,7 @@ namespace CampusMarket.Controllers
         {
             if (model.ImageFile != null)
             {
-                await ValidateImageFileAsync(model.ImageFile, nameof(model.ImageFile));
+                ValidateImageFile(model.ImageFile, nameof(model.ImageFile));
             }
 
             if (!ModelState.IsValid)
@@ -148,7 +147,7 @@ namespace CampusMarket.Controllers
 
             if (model.NewImageFile != null)
             {
-                await ValidateImageFileAsync(model.NewImageFile, nameof(model.NewImageFile));
+                ValidateImageFile(model.NewImageFile, nameof(model.NewImageFile));
             }
 
             if (!ModelState.IsValid)
@@ -240,7 +239,7 @@ namespace CampusMarket.Controllers
                 .ToListAsync();
         }
 
-        private async Task ValidateImageFileAsync(IFormFile file, string fieldName)
+        private void ValidateImageFile(IFormFile file, string fieldName)
         {
             var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
             if (!AllowedExtensions.Contains(extension))
@@ -256,13 +255,10 @@ namespace CampusMarket.Controllers
             }
 
             // The extension can be faked, so check that the content is really a readable image.
-            // ImageSharp throws different exception types for unknown and corrupt files, so any failure means "not a valid image".
-            try
-            {
-                using var stream = file.OpenReadStream();
-                await Image.IdentifyAsync(stream);
-            }
-            catch (Exception)
+            // SKCodec.Create returns null when the file is not a recognized image format.
+            using var stream = file.OpenReadStream();
+            using var codec = SKCodec.Create(stream);
+            if (codec == null)
             {
                 ModelState.AddModelError(fieldName, "The selected file is not a valid image.");
             }
@@ -270,6 +266,9 @@ namespace CampusMarket.Controllers
 
         private async Task<string> SaveAndResizeImageAsync(IFormFile file)
         {
+            const int targetWidth = 800;
+            const int targetHeight = 600;
+
             var uploadsFolder = Path.Combine(_environment.WebRootPath, "uploads");
             Directory.CreateDirectory(uploadsFolder);
 
@@ -277,15 +276,28 @@ namespace CampusMarket.Controllers
             var filePath = Path.Combine(uploadsFolder, fileName);
 
             using var stream = file.OpenReadStream();
-            using var image = await Image.LoadAsync(stream);
+            using var original = SKBitmap.Decode(stream)
+                ?? throw new InvalidOperationException("The uploaded file could not be decoded as an image.");
 
-            image.Mutate(x => x.Resize(new ResizeOptions
-            {
-                Size = new Size(800, 600),
-                Mode = ResizeMode.Crop
-            }));
+            // "Crop" resize: scale the image so it covers 800x600, then cut the part that is outside the frame (centered).
+            float scale = Math.Max((float)targetWidth / original.Width, (float)targetHeight / original.Height);
+            float cropWidth = targetWidth / scale;
+            float cropHeight = targetHeight / scale;
+            var source = new SKRect(
+                (original.Width - cropWidth) / 2,
+                (original.Height - cropHeight) / 2,
+                (original.Width + cropWidth) / 2,
+                (original.Height + cropHeight) / 2);
+            var destination = new SKRect(0, 0, targetWidth, targetHeight);
 
-            await image.SaveAsJpegAsync(filePath);
+            using var surface = SKSurface.Create(new SKImageInfo(targetWidth, targetHeight));
+            surface.Canvas.Clear(SKColors.White); // JPEG has no transparency
+            using var image = SKImage.FromBitmap(original);
+            surface.Canvas.DrawImage(image, source, destination, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear), null);
+
+            using var snapshot = surface.Snapshot();
+            using var encoded = snapshot.Encode(SKEncodedImageFormat.Jpeg, 85);
+            await System.IO.File.WriteAllBytesAsync(filePath, encoded.ToArray());
 
             return $"/uploads/{fileName}";
         }
