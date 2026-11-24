@@ -1,0 +1,26 @@
+﻿@model CampusMarket.Models.Listing
+
+@{
+    ViewData["Title"] = "Delete Listing";
+}
+
+<div class="mx-auto" style="max-width: 600px;">
+    <h2 class="text-danger mb-3">Delete Listing</h2>
+
+    <div class="card border-danger p-4 shadow-sm">
+        <div class="text-center mb-3">
+            <img src="@Model.ImagePath" alt="@Model.Title" class="img-fluid rounded" style="max-height: 220px;" />
+        </div>
+
+        <p class="fs-5">Are you sure you want to permanently delete <strong>@Model.Title</strong>?</p>
+        <p class="text-muted small">
+            Category: @Model.Category?.Name &bull; Price: @Model.Price.ToString("0.00") RON
+        </p>
+
+        <form asp-action="Delete" method="post" class="d-flex justify-content-between mt-3">
+            <input type="hidden" asp-for="Id" />
+            <a asp-action="MyListings" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,78 @@
+﻿@model IEnumerable<CampusMarket.Models.Listing>
+@using CampusMarket.Models.Enums
+
+@{
+    ViewData["Title"] = "My Listings";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">My Listings</h2>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>New Listing
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        You haven't created any listings yet. Click <strong>New Listing</strong> to propose your first item.
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm listing-card">
+                    <img src="@item.ImagePath" class="card-img-top listing-card-img" alt="@item.Title" />
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">@item.Title</h5>
+                            @if (item.Status == ListingStatus.Approved)
+                            {
+                                <span class="badge bg-success">Approved</span>
+                            }
+                            else if (item.Status == ListingStatus.Pending)
+                            {
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Rejected</span>
+                            }
+                        </div>
+
+                        <p class="text-muted small mb-2">
+                            @item.Category?.Name &bull; @item.Condition
+                        </p>
+
+                        <p class="fw-bold text-primary fs-5 mb-2">
+                            @item.Price.ToString("0.00") RON
+                        </p>
+
+                        <p class="small text-muted mb-2">
+                            Stock: <strong>@item.Stock</strong>
+                        </p>
+
+                        @if (item.Status == ListingStatus.Rejected && !string.IsNullOrWhiteSpace(item.AdminFeedback))
+                        {
+                            <div class="alert alert-danger py-2 px-3 small mb-3">
+                                <strong>Admin feedback:</strong> @item.AdminFeedback
+                            </div>
+                        }
+
+                        <div class="mt-auto d-flex justify-content-between pt-2 border-top">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning">
+                                <i class="bi bi-pencil me-1"></i>Edit
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash me-1"></i>Delete
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
