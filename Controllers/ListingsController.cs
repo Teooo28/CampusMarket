@@ -26,6 +26,38 @@ namespace CampusMarket.Controllers
             _environment = environment;
         }
 
+        // GET: /Listings/Details/5
+        [AllowAnonymous]
+        public async Task<IActionResult> Details(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var listing = await _context.Listings
+                .Include(l => l.Category)
+                .Include(l => l.Seller)
+                .FirstOrDefaultAsync(l => l.Id == id);
+
+            if (listing == null) return NotFound();
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var isOwner = !string.IsNullOrEmpty(userId) && listing.SellerId == userId;
+            var isAdmin = User.IsInRole(AppRoles.Admin);
+
+            if (listing.Status != ListingStatus.Approved && !isOwner && !isAdmin)
+            {
+                return NotFound();
+            }
+
+            var viewModel = new ListingDetailsViewModel
+            {
+                Listing = listing,
+                IsOwner = isOwner,
+                IsAdmin = isAdmin
+            };
+
+            return View(viewModel);
+        }
+
         // GET: /Listings/MyListings
         public async Task<IActionResult> MyListings()
         {

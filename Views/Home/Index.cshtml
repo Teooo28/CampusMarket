@@ -59,7 +59,11 @@ else
                             <span class="badge bg-secondary">@item.Condition</span>
                         </div>
 
-                        <h5 class="card-title mt-2">@item.Title</h5>
+                        <h5 class="card-title mt-2">
+                            <a asp-controller="Listings" asp-action="Details" asp-route-id="@item.Id" class="text-decoration-none text-dark">
+                                @item.Title
+                            </a>
+                        </h5>
                         <p class="card-text text-muted small">
                             @(item.Description.Length > 90 ? item.Description.Substring(0, 90) + "..." : item.Description)
                         </p>
@@ -71,6 +75,10 @@ else
                                     @(item.Stock > 0 ? $"In stock: {item.Stock}" : "Out of stock")
                                 </span>
                             </div>
+
+                            <a asp-controller="Listings" asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-secondary w-100 mb-2">
+                                <i class="bi bi-eye me-1"></i>View Details
+                            </a>
 
                             <form asp-controller="Home" asp-action="AddToCart" method="post">
                                 <input type="hidden" name="listingId" value="@item.Id" />
