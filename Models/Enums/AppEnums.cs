@@ -1,8 +1,11 @@
-﻿namespace CampusMarket.Models.Enums
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace CampusMarket.Models.Enums
 {
     public enum ProductCondition
     {
         New = 0,
+        [Display(Name = "Like New")]
         LikeNew = 1,
         Used = 2
     }
