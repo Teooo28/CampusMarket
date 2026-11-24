@@ -1,5 +1,7 @@
-﻿@{
-    ViewData["Title"] = "Home";
+﻿@model CampusMarket.Models.ViewModels.ProductCatalogViewModel
+
+@{
+    ViewData["Title"] = "Catalog";
 }
 
 <div class="campus-hero p-4 p-md-5 mb-4 shadow-sm text-center text-md-start">
@@ -16,7 +18,98 @@
     </div>
 </div>
 
-<div class="alert alert-light border shadow-sm">
-    <i class="bi bi-info-circle text-primary me-2"></i>
-    Approved student listings will appear here in the catalog soon.
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">
+        @if (!string.IsNullOrEmpty(Model.SelectedCategoryName))
+        {
+            <span>Category: @Model.SelectedCategoryName</span>
+        }
+        else
+        {
+            <span>Latest Listings</span>
+        }
+    </h2>
+
+    @if (Model.CategoryId.HasValue)
+    {
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-x-circle me-1"></i>Clear Filter
+        </a>
+    }
 </div>
+
+@if (!Model.Listings.Any())
+{
+    <div class="alert alert-light border shadow-sm">
+        <i class="bi bi-info-circle text-primary me-2"></i>
+        No approved listings are available right now. Check back soon!
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var item in Model.Listings)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm listing-card">
+                    <img src="@item.ImagePath" class="card-img-top listing-card-img" alt="@item.Title" />
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <span class="badge bg-light text-dark border">@item.Category?.Name</span>
+                            <span class="badge bg-secondary">@item.Condition</span>
+                        </div>
+
+                        <h5 class="card-title mt-2">@item.Title</h5>
+                        <p class="card-text text-muted small">
+                            @(item.Description.Length > 90 ? item.Description.Substring(0, 90) + "..." : item.Description)
+                        </p>
+
+                        <div class="mt-auto pt-2 border-top">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold text-primary fs-5">@item.Price.ToString("0.00") RON</span>
+                                <span class="small @(item.Stock > 0 ? "text-success" : "text-danger")">
+                                    @(item.Stock > 0 ? $"In stock: {item.Stock}" : "Out of stock")
+                                </span>
+                            </div>
+
+                            <form asp-controller="Home" asp-action="AddToCart" method="post">
+                                <input type="hidden" name="listingId" value="@item.Id" />
+                                <button type="submit" class="btn btn-primary w-100" @(item.Stock <= 0 ? "disabled" : null)>
+                                    <i class="bi bi-cart-plus me-1"></i>Add to Cart
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="Catalog pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(Model.CurrentPage - 1)" asp-route-categoryId="@Model.CategoryId">
+                        Previous
+                    </a>
+                </li>
+
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-categoryId="@Model.CategoryId">
+                            @i
+                        </a>
+                    </li>
+                }
+
+                <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(Model.CurrentPage + 1)" asp-route-categoryId="@Model.CategoryId">
+                        Next
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    }
+}
