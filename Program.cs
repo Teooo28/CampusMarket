@@ -20,9 +20,14 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Seed initial data at startup (roles + admin account). A manual scope is needed because these services are request-scoped.
+// Apply pending EF Core migrations and seed initial data at startup (roles + admin account).
+// A manual scope is needed because these services are request-scoped.
 using (var scope = app.Services.CreateScope())
 {
+    // Creates the database and tables if they do not exist (needed when the app starts in a fresh Docker container).
+    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await dbContext.Database.MigrateAsync();
+
     await RoleSeeder.SeedRolesAsync(scope.ServiceProvider);
     await RoleSeeder.SeedAdminAsync(scope.ServiceProvider);
 }

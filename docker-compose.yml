@@ -1,0 +1,39 @@
+# Starts the whole project with: docker compose up --build
+# Credentials are read from the .env file (copy .env.example to .env first). Never commit .env.
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD}
+    ports:
+      - "14333:1433"   # optional: lets you connect from the host (e.g. SSMS) on localhost,14333
+    volumes:
+      - sqldata:/var/opt/mssql   # keeps the database between restarts
+    healthcheck:
+      # The app starts only after SQL Server accepts connections.
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"    # open http://localhost:8080
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      # "Server=db" - inside the compose network the database container is reachable by its service name.
+      ConnectionStrings__DefaultConnection: "Server=db;Database=CampusMarket;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=true"
+      AdminUser__Email: ${ADMIN_EMAIL}
+      AdminUser__Password: ${ADMIN_PASSWORD}
+    volumes:
+      - uploads:/app/wwwroot/uploads   # keeps uploaded listing images between restarts
+
+volumes:
+  sqldata:
+  uploads:
