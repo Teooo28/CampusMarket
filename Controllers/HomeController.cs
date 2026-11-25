@@ -19,12 +19,13 @@ namespace CampusMarket.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index(int? categoryId, int page = 1)
+        public async Task<IActionResult> Index(int? categoryId, string? searchTerm, ProductCondition? condition, int page = 1)
         {
             if (page < 1) page = 1;
 
             var query = _context.Listings
                 .Include(l => l.Category)
+                .Include(l => l.Seller)
                 .Where(l => l.Status == ListingStatus.Approved);
 
             string? selectedCategoryName = null;
@@ -35,6 +36,17 @@ namespace CampusMarket.Controllers
                     .Where(c => c.Id == categoryId.Value)
                     .Select(c => c.Name)
                     .FirstOrDefaultAsync();
+            }
+
+            var trimmedSearch = searchTerm?.Trim();
+            if (!string.IsNullOrWhiteSpace(trimmedSearch))
+            {
+                query = query.Where(l => l.Title.Contains(trimmedSearch));
+            }
+
+            if (condition.HasValue)
+            {
+                query = query.Where(l => l.Condition == condition.Value);
             }
 
             var totalItems = await query.CountAsync();
@@ -53,7 +65,9 @@ namespace CampusMarket.Controllers
                 CurrentPage = page,
                 TotalPages = totalPages,
                 CategoryId = categoryId,
-                SelectedCategoryName = selectedCategoryName
+                SelectedCategoryName = selectedCategoryName,
+                SearchTerm = trimmedSearch,
+                Condition = condition
             };
 
             return View(viewModel);
