@@ -47,9 +47,10 @@
             <button type="submit" class="btn btn-primary flex-grow-1">
                 <i class="bi bi-funnel me-1"></i>Filter
             </button>
-            @if (Model.HasActiveFilters)
+            @if (Model.HasSearchFilters)
             {
-                <a asp-action="Index" class="btn btn-outline-secondary" title="Clear all filters">
+                @* Clears only the search and the condition; the category chosen from the menu stays *@
+                <a asp-action="Index" asp-route-categoryId="@Model.CategoryId" class="btn btn-outline-secondary" title="Clear search and condition">
                     <i class="bi bi-x-lg"></i>
                 </a>
             }
@@ -58,21 +59,37 @@
 </form>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="h4 mb-0">
-        @if (!string.IsNullOrEmpty(Model.SelectedCategoryName))
+    <div>
+        <h2 class="h4 mb-0">
+            @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+            {
+                <span>Results for "@Model.SearchTerm"</span>
+                @if (!string.IsNullOrEmpty(Model.SelectedCategoryName))
+                {
+                    <span> in @Model.SelectedCategoryName</span>
+                }
+            }
+            else if (!string.IsNullOrEmpty(Model.SelectedCategoryName))
+            {
+                <span>Category: @Model.SelectedCategoryName</span>
+            }
+            else
+            {
+                <span>Latest Listings</span>
+            }
+        </h2>
+        @if (Model.HasActiveFilters)
         {
-            <span>Category: @Model.SelectedCategoryName</span>
+            <div class="small text-muted mt-1">@Model.TotalItems @(Model.TotalItems == 1 ? "listing" : "listings") found</div>
         }
-        else
-        {
-            <span>Latest Listings</span>
-        }
-    </h2>
+    </div>
 
     @if (Model.CategoryId.HasValue)
     {
-        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
-            <i class="bi bi-x-circle me-1"></i>Clear Filter
+        @* Leaves the category but keeps the search and condition *@
+        <a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-condition="@Model.Condition"
+           class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-x-circle me-1"></i>All Categories
         </a>
     }
 </div>
@@ -81,7 +98,15 @@
 {
     <div class="alert alert-light border shadow-sm">
         <i class="bi bi-info-circle text-primary me-2"></i>
-        No approved listings are available right now. Check back soon!
+        @if (Model.HasActiveFilters)
+        {
+            <span>No listings match your filters.</span>
+            <a asp-action="Index" class="alert-link ms-1">Clear all filters</a>
+        }
+        else
+        {
+            <span>No approved listings are available right now. Check back soon!</span>
+        }
     </div>
 }
 else

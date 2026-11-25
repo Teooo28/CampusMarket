@@ -13,6 +13,7 @@ namespace CampusMarket.Controllers
     {
         private readonly ApplicationDbContext _context;
         private const int PageSize = 6;
+        private const int MaxSearchLength = 100;
 
         public HomeController(ApplicationDbContext context)
         {
@@ -25,7 +26,6 @@ namespace CampusMarket.Controllers
 
             var query = _context.Listings
                 .Include(l => l.Category)
-                .Include(l => l.Seller)
                 .Where(l => l.Status == ListingStatus.Approved);
 
             string? selectedCategoryName = null;
@@ -38,7 +38,13 @@ namespace CampusMarket.Controllers
                     .FirstOrDefaultAsync();
             }
 
+            // Trim spaces and cap the length so a huge text never reaches the database
             var trimmedSearch = searchTerm?.Trim();
+            if (trimmedSearch != null && trimmedSearch.Length > MaxSearchLength)
+            {
+                trimmedSearch = trimmedSearch.Substring(0, MaxSearchLength);
+            }
+
             if (!string.IsNullOrWhiteSpace(trimmedSearch))
             {
                 query = query.Where(l => l.Title.Contains(trimmedSearch));
@@ -64,6 +70,7 @@ namespace CampusMarket.Controllers
                 Listings = listings,
                 CurrentPage = page,
                 TotalPages = totalPages,
+                TotalItems = totalItems,
                 CategoryId = categoryId,
                 SelectedCategoryName = selectedCategoryName,
                 SearchTerm = trimmedSearch,
