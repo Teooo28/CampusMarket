@@ -12,9 +12,11 @@ namespace CampusMarket.Models.ViewModels
         public string? SelectedCategoryName { get; set; }
         public string? SearchTerm { get; set; }
         public ProductCondition? Condition { get; set; }
+        public CatalogSortOrder? SortBy { get; set; }
 
         public bool HasPreviousPage => CurrentPage > 1;
         public bool HasNextPage => CurrentPage < TotalPages;
+        public bool HasCustomSort => SortBy.HasValue && SortBy.Value != CatalogSortOrder.Newest;
         public bool HasSearchFilters => !string.IsNullOrWhiteSpace(SearchTerm) || Condition.HasValue;
         public bool HasActiveFilters => CategoryId.HasValue || !string.IsNullOrWhiteSpace(SearchTerm) || Condition.HasValue;
     }

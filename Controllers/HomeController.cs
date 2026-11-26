@@ -20,7 +20,7 @@ namespace CampusMarket.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index(int? categoryId, string? searchTerm, ProductCondition? condition, int page = 1)
+        public async Task<IActionResult> Index(int? categoryId, string? searchTerm, ProductCondition? condition, CatalogSortOrder? sortBy, int page = 1)
         {
             if (page < 1) page = 1;
 
@@ -59,8 +59,15 @@ namespace CampusMarket.Controllers
             var totalPages = Math.Max(1, (int)Math.Ceiling(totalItems / (double)PageSize));
             if (page > totalPages) page = totalPages;
 
-            var listings = await query
-                .OrderByDescending(l => l.CreatedAt)
+            // Equal prices (or dates) are broken by CreatedAt and Id, so listings never jump between pages
+            IOrderedQueryable<Listing> orderedQuery = sortBy switch
+            {
+                CatalogSortOrder.PriceAsc => query.OrderBy(l => l.Price).ThenByDescending(l => l.CreatedAt).ThenBy(l => l.Id),
+                CatalogSortOrder.PriceDesc => query.OrderByDescending(l => l.Price).ThenByDescending(l => l.CreatedAt).ThenBy(l => l.Id),
+                _ => query.OrderByDescending(l => l.CreatedAt).ThenBy(l => l.Id)
+            };
+
+            var listings = await orderedQuery
                 .Skip((page - 1) * PageSize)
                 .Take(PageSize)
                 .ToListAsync();
@@ -74,7 +81,8 @@ namespace CampusMarket.Controllers
                 CategoryId = categoryId,
                 SelectedCategoryName = selectedCategoryName,
                 SearchTerm = trimmedSearch,
-                Condition = condition
+                Condition = condition,
+                SortBy = sortBy
             };
 
             return View(viewModel);
