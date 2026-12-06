@@ -24,6 +24,11 @@ namespace CampusMarket.Data
         {
             base.OnModelCreating(builder);
 
+            // Two users cannot have the same username (users without one are ignored by the index)
+            builder.Entity<ApplicationUser>()
+                .HasIndex(u => u.DisplayName)
+                .IsUnique();
+
             // Unique category name
             builder.Entity<Category>()
                 .HasIndex(c => c.Name)

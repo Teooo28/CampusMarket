@@ -16,6 +16,8 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
+// Adds the username to the login cookie (see AppUserClaimsPrincipalFactory)
+builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, AppUserClaimsPrincipalFactory>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -48,6 +50,26 @@ app.UseHttpsRedirection();
 // Serves files added at runtime (e.g. uploaded listing images in wwwroot/uploads); MapStaticAssets only knows build-time files.
 app.UseStaticFiles();
 app.UseRouting();
+
+// A logged-in user without a username (old accounts) is sent to "Complete your profile" before using the site.
+// Files (css, js, images) and the profile and logout pages are left alone.
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path;
+    var needsProfile = context.User.Identity?.IsAuthenticated == true
+        && !context.User.HasClaim(c => c.Type == AppClaims.Username)
+        && !Path.HasExtension(path.Value)
+        && !path.StartsWithSegments("/Profile/Edit", StringComparison.OrdinalIgnoreCase)
+        && !path.StartsWithSegments("/Identity/Account/Logout", StringComparison.OrdinalIgnoreCase);
+
+    if (needsProfile)
+    {
+        context.Response.Redirect("/Profile/Edit");
+        return;
+    }
+
+    await next();
+});
 
 app.UseAuthorization();
 
