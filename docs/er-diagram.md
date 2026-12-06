@@ -7,8 +7,12 @@ erDiagram
     ApplicationUser {
         string Id PK "From IdentityUser"
         string Email
-        string UserName
-        string FullName
+        string UserName "Equals Email, used for login"
+        string PhoneNumber "From IdentityUser"
+        string DisplayName UK "Username chosen by the user, Nullable until profile is completed"
+        string FirstName
+        string LastName
+        string FullName "FirstName + LastName"
         datetime CreatedAt
     }
 
@@ -44,9 +48,9 @@ erDiagram
 
     CartItem {
         int Id PK
-        int Quantity "Range >= 1"
-        string UserId FK
-        int ListingId FK
+        int Quantity "Range 1-100"
+        string UserId FK "Unique with ListingId"
+        int ListingId FK "Unique with UserId"
     }
 
     Reservation {

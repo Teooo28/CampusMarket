@@ -16,6 +16,7 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using CampusMarket.Models;
 using CampusMarket.Data;
@@ -80,11 +81,26 @@ public class RegisterModel : PageModel
         [Display(Name = "Email")]
         public string Email { get; set; } = default!;
 
-        // Full name entered by the user on the registration form (required, max 100 characters).
+        // Public name shown in the navbar. Must be unique.
         [Required]
-        [StringLength(100)]
-        [Display(Name = "Full name")]
-        public string FullName { get; set; } = default!;
+        [RegularExpression(ProfileRules.UsernamePattern, ErrorMessage = ProfileRules.UsernameMessage)]
+        [Display(Name = "Username")]
+        public string Username { get; set; } = default!;
+
+        [Required]
+        [StringLength(50)]
+        [Display(Name = "First name")]
+        public string FirstName { get; set; } = default!;
+
+        [Required]
+        [StringLength(50)]
+        [Display(Name = "Last name")]
+        public string LastName { get; set; } = default!;
+
+        [Required]
+        [RegularExpression(ProfileRules.PhonePattern, ErrorMessage = ProfileRules.PhoneMessage)]
+        [Display(Name = "Phone number")]
+        public string PhoneNumber { get; set; } = default!;
 
         /// <summary>
         ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
@@ -117,11 +133,22 @@ public class RegisterModel : PageModel
     {
         returnUrl ??= Url.Content("~/");
         ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+
+        // Two users cannot have the same username (the database has a unique index too)
+        if (await _userManager.Users.AnyAsync(u => u.DisplayName == Input.Username))
+        {
+            ModelState.AddModelError("Input.Username", "This username is already taken.");
+        }
+
         if (ModelState.IsValid)
         {
             var user = CreateUser();
-            // Copy the full name from the form to the new user.
-            user.FullName = Input.FullName;
+            // Copy the profile data from the form to the new user.
+            user.DisplayName = Input.Username;
+            user.FirstName = Input.FirstName.Trim();
+            user.LastName = Input.LastName.Trim();
+            user.FullName = $"{user.FirstName} {user.LastName}";
+            user.PhoneNumber = Input.PhoneNumber;
 
             await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
             await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);

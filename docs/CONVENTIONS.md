@@ -28,6 +28,7 @@ ASP.NET Core MVC (.NET 10), C#, Entity Framework Core, SQL Server (LocalDB), ASP
 - Listing approval (admin): `AdminListingsController`.
 - Cart: `CartController` with POST `Cart/Add` (`listingId`, `quantity`, `returnUrl`), `Cart/UpdateQuantity`, `Cart/Remove`. Reuse `Cart/Add` for any "add to cart" button (e.g. from favorites); never create a second cart implementation.
 - Navbar cart badge: `ViewComponents/CartCountViewComponent`.
+- User profile: `ApplicationUser` has `DisplayName` (the username: unique, chosen by the user, shown in the UI; not named `Username` because SQL Server column names ignore case and it would clash with `UserName`), `FirstName`, `LastName`; the phone is `IdentityUser.PhoneNumber`. Login is with EMAIL: never change `IdentityUser.UserName` (it stays equal to the email). The username is also a claim in the login cookie (`AppClaims.Username`); read it with `User.FindFirst(AppClaims.Username)?.Value`. Old accounts without a username are redirected to `Profile/Edit` by a middleware in `Program.cs`. Shared validation rules: `Models/ProfileRules.cs`.
 
 ## 4. Messages to the user
 - After a successful POST use `TempData["Success"] = "..."`; for errors use `TempData["Error"] = "..."`.
