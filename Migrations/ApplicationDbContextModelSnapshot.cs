@@ -17,7 +17,7 @@ namespace CampusMarket.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -117,7 +117,8 @@ namespace CampusMarket.Migrations
 
                     b.HasIndex("ListingId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "ListingId")
+                        .IsUnique();
 
                     b.ToTable("CartItems");
                 });

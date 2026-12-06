@@ -1,0 +1,45 @@
+﻿@* Window shown after an item was added to the cart. CartController puts the data in TempData. *@
+@{
+    var addedTitle = TempData["CartAddedTitle"] as string;
+    var addedImage = TempData["CartAddedImage"] as string;
+}
+
+@if (!string.IsNullOrEmpty(addedTitle))
+{
+    <div class="modal fade added-modal" id="cartAddedModal" tabindex="-1" aria-labelledby="cartAddedModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center border-0 shadow">
+                <div class="modal-body p-4">
+                    <svg class="added-check mb-3" viewBox="0 0 52 52" aria-hidden="true">
+                        <circle cx="26" cy="26" r="25" />
+                        <path d="M14 27 l8 8 l16 -16" />
+                    </svg>
+
+                    <h5 class="fw-bold mb-3" id="cartAddedModalLabel">Added to your cart!</h5>
+
+                    @if (!string.IsNullOrEmpty(addedImage))
+                    {
+                        <img src="@addedImage" alt="@addedTitle" class="rounded mb-2" style="width: 120px; height: 90px; object-fit: cover;" />
+                    }
+                    <p class="text-muted mb-4">@addedTitle</p>
+
+                    <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                            <i class="bi bi-arrow-left me-1"></i>Keep shopping
+                        </button>
+                        <a asp-controller="Cart" asp-action="Index" class="btn btn-primary">
+                            <i class="bi bi-cart3 me-1"></i>Go to cart
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Bootstrap is loaded at the end of the page, so the window opens once the page is ready
+        document.addEventListener("DOMContentLoaded", function () {
+            new bootstrap.Modal(document.getElementById("cartAddedModal")).show();
+        });
+    </script>
+}

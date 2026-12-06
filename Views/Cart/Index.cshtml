@@ -1,0 +1,100 @@
+﻿@model CampusMarket.Models.ViewModels.CartViewModel
+@using CampusMarket.Models.Enums
+
+@{
+    ViewData["Title"] = "My Cart";
+}
+
+<h2 class="mb-3">My Cart</h2>
+
+@if (!Model.Items.Any())
+{
+    <div class="alert alert-info">
+        Your cart is empty.
+        <a asp-controller="Home" asp-action="Index" class="alert-link">Browse the catalog</a> to add something.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Listing</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    var listing = item.Listing!;
+                    var maxQuantity = Math.Min(listing.Stock, 100);
+
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="@listing.ImagePath" alt="@listing.Title" class="rounded" style="width: 80px; height: 60px; object-fit: cover;" />
+                                <div>
+                                    <a asp-controller="Listings" asp-action="Details" asp-route-id="@listing.Id" class="fw-semibold text-decoration-none">
+                                        @listing.Title
+                                    </a>
+                                    @if (listing.Status != ListingStatus.Approved)
+                                    {
+                                        <div class="small text-danger">This listing is no longer available.</div>
+                                    }
+                                    else if (listing.Stock <= 0)
+                                    {
+                                        <div class="small text-danger">Out of stock.</div>
+                                    }
+                                    else if (item.Quantity > listing.Stock)
+                                    {
+                                        <div class="small text-danger">Only @listing.Stock left in stock.</div>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-nowrap">@listing.Price.ToString("0.00") RON</td>
+                        <td>
+                            @if (maxQuantity >= 1)
+                            {
+                                <form asp-action="UpdateQuantity" method="post" class="d-flex gap-1">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    @* The form is sent as soon as the number changes, so there is no Update button *@
+                                    <input type="number" name="quantity" value="@item.Quantity" min="1" max="@maxQuantity"
+                                           class="form-control form-control-sm" style="width: 80px;"
+                                           onchange="this.form.requestSubmit()" />
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted">@item.Quantity</span>
+                            }
+                        </td>
+                        <td class="text-nowrap fw-semibold">@((listing.Price * item.Quantity).ToString("0.00")) RON</td>
+                        <td class="text-end">
+                            <form asp-action="Remove" method="post">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash me-1"></i>Remove
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" class="text-end fw-bold">Total (@Model.TotalQuantity items):</td>
+                    <td colspan="2" class="fw-bold fs-5 text-primary">@Model.TotalPrice.ToString("0.00") RON</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Continue shopping
+    </a>
+}

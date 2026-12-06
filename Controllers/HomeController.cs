@@ -3,7 +3,6 @@ using CampusMarket.Data;
 using CampusMarket.Models;
 using CampusMarket.Models.Enums;
 using CampusMarket.Models.ViewModels;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -86,15 +85,6 @@ namespace CampusMarket.Controllers
             };
 
             return View(viewModel);
-        }
-
-        [HttpPost]
-        [Authorize]
-        [ValidateAntiForgeryToken]
-        public IActionResult AddToCart(int listingId)
-        {
-            TempData["Success"] = "Shopping cart functionality will be available in the next sprint.";
-            return RedirectToAction(nameof(Index));
         }
 
         public IActionResult Privacy()

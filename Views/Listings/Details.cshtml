@@ -5,6 +5,8 @@
 @{
     ViewData["Title"] = Model.Listing.Title;
     var item = Model.Listing;
+    // The current page, so the user comes back here after logging in or adding to the cart
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
 }
 
 <div class="mb-3">
@@ -96,12 +98,33 @@
                 @if (item.Status == ListingStatus.Approved)
                 {
                     <div class="mt-auto">
-                        <form asp-controller="Home" asp-action="AddToCart" method="post">
-                            <input type="hidden" name="listingId" value="@item.Id" />
-                            <button type="submit" class="btn btn-primary btn-lg w-100" @(item.Stock <= 0 ? "disabled" : null)>
-                                <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                        @if (item.Stock <= 0)
+                        {
+                            <button type="button" class="btn btn-primary btn-lg w-100" disabled>
+                                <i class="bi bi-cart-plus me-2"></i>Out of stock
                             </button>
-                        </form>
+                        }
+                        else if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <form asp-controller="Cart" asp-action="Add" method="post">
+                                <input type="hidden" name="listingId" value="@item.Id" />
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            @* The visitor is sent to the login page and the listing is added right after logging in *@
+                            <form asp-controller="Cart" asp-action="LoginToAdd" method="post">
+                                <input type="hidden" name="listingId" value="@item.Id" />
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i>Log in to add to cart
+                                </button>
+                            </form>
+                        }
                     </div>
                 }
             </div>

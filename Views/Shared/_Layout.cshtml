@@ -43,6 +43,11 @@
                             </li>
                         }
 
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            @await Component.InvokeAsync("CartCount")
+                        }
+
                         @* Menu visible only to administrators *@
                         @if (User.IsInRole(AppRoles.Admin))
                         {
@@ -81,6 +86,7 @@
     <div class="container flex-grow-1 py-4">
         <main role="main">
             <partial name="_Alerts" />
+            <partial name="_CartAddedModal" />
             @RenderBody()
         </main>
     </div>
