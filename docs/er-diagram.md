@@ -58,6 +58,7 @@ erDiagram
         int Quantity
         decimal TotalPrice
         datetime ReservedAt
+        int Status "Enum: Pending, Confirmed, Cancelled"
         string UserId FK
         int ListingId FK
     }

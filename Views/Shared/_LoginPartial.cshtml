@@ -35,6 +35,14 @@
                     <i class="bi bi-bag-check me-2"></i>My Reservations
                 </a>
             </li>
+            @if (User.IsInRole(AppRoles.Seller))
+            {
+                <li>
+                    <a class="dropdown-item" asp-area="" asp-controller="Reservations" asp-action="Received">
+                        <i class="bi bi-inbox me-2"></i>Reservations Received
+                    </a>
+                </li>
+            }
             @* Only for regular users who are not sellers yet *@
             @if (User.IsInRole(AppRoles.User) && !User.IsInRole(AppRoles.Seller))
             {

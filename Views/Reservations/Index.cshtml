@@ -1,4 +1,5 @@
 @model List<CampusMarket.Models.Reservation>
+@using CampusMarket.Models.Enums
 
 @{
     ViewData["Title"] = "My Reservations";
@@ -23,6 +24,8 @@ else
                     <th>Quantity</th>
                     <th>Total</th>
                     <th>Reserved on</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -40,6 +43,19 @@ else
                         <td>@reservation.Quantity</td>
                         <td class="text-nowrap fw-semibold">@reservation.TotalPrice.ToString("0.00") RON</td>
                         <td class="text-nowrap">@reservation.ReservedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
+                        <td><partial name="_StatusBadge" model="reservation.Status" /></td>
+                        <td class="text-end">
+                            @* The buyer can cancel only while the seller has not confirmed yet *@
+                            @if (reservation.Status == ReservationStatus.Pending)
+                            {
+                                <form asp-action="Cancel" asp-route-id="@reservation.Id" method="post"
+                                      onsubmit="return confirm('Cancel this reservation?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-x-circle me-1"></i>Cancel
+                                    </button>
+                                </form>
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>

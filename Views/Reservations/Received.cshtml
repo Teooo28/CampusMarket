@@ -1,0 +1,73 @@
+@model List<CampusMarket.Models.Reservation>
+@using CampusMarket.Models.Enums
+
+@{
+    ViewData["Title"] = "Reservations Received";
+}
+
+<h2 class="mb-3">Reservations Received</h2>
+<p class="text-muted">Students who reserved your items. Contact the buyer to arrange the meeting, then confirm the reservation.</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Nobody has reserved your listings yet.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Listing</th>
+                    <th>Buyer</th>
+                    <th>Quantity</th>
+                    <th>Total</th>
+                    <th>Reserved on</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var reservation in Model)
+                {
+                    <tr>
+                        <td>
+                            <a asp-controller="Listings" asp-action="Details" asp-route-id="@reservation.ListingId" class="fw-semibold text-decoration-none">
+                                @reservation.Listing!.Title
+                            </a>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">@(reservation.User?.DisplayName ?? reservation.User?.FullName)</div>
+                            <div class="small text-muted">@reservation.User?.FullName</div>
+                            <div class="small">@reservation.User?.PhoneNumber</div>
+                            <div class="small text-muted">@reservation.User?.Email</div>
+                        </td>
+                        <td>@reservation.Quantity</td>
+                        <td class="text-nowrap">@reservation.TotalPrice.ToString("0.00") RON</td>
+                        <td class="text-nowrap">@reservation.ReservedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
+                        <td><partial name="_StatusBadge" model="reservation.Status" /></td>
+                        <td class="text-end text-nowrap">
+                            @if (reservation.Status == ReservationStatus.Pending)
+                            {
+                                <form asp-action="Confirm" asp-route-id="@reservation.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        <i class="bi bi-check-circle me-1"></i>Confirm
+                                    </button>
+                                </form>
+                            }
+                            @if (reservation.Status != ReservationStatus.Cancelled)
+                            {
+                                <form asp-action="Cancel" asp-route-id="@reservation.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Cancel this reservation? The stock is given back to the listing.');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-x-circle me-1"></i>Cancel
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

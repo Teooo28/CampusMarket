@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using CampusMarket.Models.Enums;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace CampusMarket.Models
@@ -15,6 +16,9 @@ namespace CampusMarket.Models
         public decimal TotalPrice { get; set; }
 
         public DateTime ReservedAt { get; set; } = DateTime.UtcNow;
+
+        // Pending when the buyer places it; the seller confirms it; either side can cancel (the stock goes back to the listing)
+        public ReservationStatus Status { get; set; } = ReservationStatus.Pending;
 
         [Required]
         public string UserId { get; set; } = string.Empty;
