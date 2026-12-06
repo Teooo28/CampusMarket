@@ -53,12 +53,13 @@ else
             <tbody>
                 @foreach (var item in Model.Listings)
                 {
-                    <tr>
+                    @* position-relative lets the link of the title (stretched-link) cover the whole row *@
+                    <tr class="position-relative">
                         <td>
                             <img src="@item.ImagePath" alt="@item.Title" class="rounded" style="width: 80px; height: 60px; object-fit: cover;" />
                         </td>
                         <td>
-                            <a asp-controller="Listings" asp-action="Details" asp-route-id="@item.Id" class="fw-semibold text-decoration-none">
+                            <a asp-controller="Listings" asp-action="Details" asp-route-id="@item.Id" class="fw-semibold text-decoration-none stretched-link">
                                 @item.Title
                             </a>
                             @if (item.Status == ListingStatus.Rejected && !string.IsNullOrWhiteSpace(item.AdminFeedback))
@@ -70,7 +71,8 @@ else
                         <td>@item.Category?.Name</td>
                         <td>@item.Condition.GetDisplayName()</td>
                         <td class="text-nowrap">@item.Price.ToString("0.00") RON</td>
-                        <td class="text-end text-nowrap">
+                        @* position-relative z-2 keeps the buttons above the row-wide link, so they stay clickable *@
+                        <td class="text-end text-nowrap position-relative z-2">
                             @if (item.Status != ListingStatus.Approved)
                             {
                                 <form asp-action="Approve" asp-route-id="@item.Id" method="post" class="d-inline">
