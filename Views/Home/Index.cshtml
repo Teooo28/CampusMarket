@@ -1,11 +1,13 @@
 ﻿@model CampusMarket.Models.ViewModels.ProductCatalogViewModel
 @using CampusMarket.Helpers
 @using CampusMarket.Models.Enums
+@using System.Security.Claims
 
 @{
     ViewData["Title"] = "Catalog";
     // The current page (with its filters), so the user comes back here after logging in or adding to the cart
     var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 }
 
 <div class="campus-hero p-4 p-md-5 mb-4 shadow-sm text-center text-md-start">
@@ -158,7 +160,14 @@ else
                                 </span>
                             </div>
 
-                            @if (item.Stock <= 0)
+                            @if (currentUserId != null && item.SellerId == currentUserId)
+                            {
+                                @* A seller cannot reserve his own listing *@
+                                <button type="button" class="btn btn-outline-secondary w-100" disabled>
+                                    <i class="bi bi-person-check me-1"></i>Your listing
+                                </button>
+                            }
+                            else if (item.Stock <= 0)
                             {
                                 <button type="button" class="btn btn-primary w-100" disabled>
                                     <i class="bi bi-cart-plus me-1"></i>Out of stock
