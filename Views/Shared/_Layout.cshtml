@@ -34,25 +34,6 @@
                         @* Dynamic menu with the categories stored in the database *@
                         @await Component.InvokeAsync("CategoryMenu")
 
-                        @if (User.IsInRole(AppRoles.Seller))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Listings" asp-action="MyListings">
-                                    <i class="bi bi-box-seam me-1"></i>My Listings
-                                </a>
-                            </li>
-                        }
-
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            @await Component.InvokeAsync("CartCount")
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Reservations" asp-action="Index">
-                                    <i class="bi bi-bag-check me-1"></i>My Reservations
-                                </a>
-                            </li>
-                        }
-
                         @* Menu visible only to administrators *@
                         @if (User.IsInRole(AppRoles.Admin))
                         {

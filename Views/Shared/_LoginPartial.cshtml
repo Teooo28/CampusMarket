@@ -7,20 +7,52 @@
 <ul class="navbar-nav">
 @if (SignInManager.IsSignedIn(User))
 {
-    @* Link visible only to regular users who are not sellers yet *@
-    if (User.IsInRole(AppRoles.User) && !User.IsInRole(AppRoles.Seller))
-    {
-        <li class="nav-item">
-            <a class="nav-link text-light" asp-controller="SellerRequests" asp-action="Index">Become a seller</a>
-        </li>
-    }
-    <li class="nav-item">
-        <a class="nav-link text-light" asp-area="" asp-controller="Profile" asp-action="Index" title="My Profile">Hello @(User.FindFirst(AppClaims.Username)?.Value ?? User.Identity?.Name)!</a>
-    </li>
-    <li class="nav-item">
-        <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-            <button type="submit" class="nav-link btn btn-link text-light">Logout</button>
-        </form>
+    @* Cart first, then the user menu *@
+    @await Component.InvokeAsync("CartCount")
+
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle text-light" href="#" id="userDropdown" role="button"
+           data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-person-circle me-1"></i>@(User.FindFirst(AppClaims.Username)?.Value ?? User.Identity?.Name)
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userDropdown">
+            <li>
+                <a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Index">
+                    <i class="bi bi-person me-2"></i>My Profile
+                </a>
+            </li>
+            @* My Listings: sellers only *@
+            @if (User.IsInRole(AppRoles.Seller))
+            {
+                <li>
+                    <a class="dropdown-item" asp-area="" asp-controller="Listings" asp-action="MyListings">
+                        <i class="bi bi-box-seam me-2"></i>My Listings
+                    </a>
+                </li>
+            }
+            <li>
+                <a class="dropdown-item" asp-area="" asp-controller="Reservations" asp-action="Index">
+                    <i class="bi bi-bag-check me-2"></i>My Reservations
+                </a>
+            </li>
+            @* Only for regular users who are not sellers yet *@
+            @if (User.IsInRole(AppRoles.User) && !User.IsInRole(AppRoles.Seller))
+            {
+                <li>
+                    <a class="dropdown-item" asp-area="" asp-controller="SellerRequests" asp-action="Index">
+                        <i class="bi bi-shop me-2"></i>Become a seller
+                    </a>
+                </li>
+            }
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+                <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                    <button type="submit" class="dropdown-item text-danger">
+                        <i class="bi bi-box-arrow-right me-2"></i>Logout
+                    </button>
+                </form>
+            </li>
+        </ul>
     </li>
 }
 else
