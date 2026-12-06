@@ -25,6 +25,9 @@ ASP.NET Core MVC (.NET 10), C#, Entity Framework Core, SQL Server (LocalDB), ASP
 - `Views/Shared/_Alerts.cshtml` – shows messages from `TempData["Success"]` and `TempData["Error"]`. It is rendered by the layout.
 - `ViewComponents/CategoryMenuViewComponent` – dynamic category menu in the navbar.
 - Admin and seller-request flow: `SellerRequestsController`, `AdminSellerRequestsController`.
+- Listing approval (admin): `AdminListingsController`.
+- Cart: `CartController` with POST `Cart/Add` (`listingId`, `quantity`, `returnUrl`), `Cart/UpdateQuantity`, `Cart/Remove`. Reuse `Cart/Add` for any "add to cart" button (e.g. from favorites); never create a second cart implementation.
+- Navbar cart badge: `ViewComponents/CartCountViewComponent`.
 
 ## 4. Messages to the user
 - After a successful POST use `TempData["Success"] = "..."`; for errors use `TempData["Error"] = "..."`.
@@ -53,6 +56,8 @@ ASP.NET Core MVC (.NET 10), C#, Entity Framework Core, SQL Server (LocalDB), ASP
 - Use Bootstrap 5 classes. Custom styles go in `wwwroot/css/site.css`.
 - Forms: `asp-action`, `asp-for`, `asp-validation-for`, and at the end `@section Scripts { <partial name="_ValidationScriptsPartial" /> }` for client-side validation.
 - Every page must be reachable through a link or button (no page that can only be opened by typing the URL).
+- A button that needs a logged-in user must not post to an `[Authorize]` action for visitors (the redirect after login is a GET, so a POST-only action would answer HTTP 405). Visitors get a form that posts to an `[AllowAnonymous]` action which remembers the wish in `TempData` and sends them to the login page; see "Log in to add to cart" (`Cart/LoginToAdd` and `Cart/Resume`).
+- After adding to the cart, set `TempData["CartAddedTitle"]` and `TempData["CartAddedImage"]` (done by `CartController`): the layout shows the "Added to your cart" window (`Views/Shared/_CartAddedModal.cshtml`).
 
 ## 8. Database
 - Never delete or edit existing migration files. Only add new ones.

@@ -71,6 +71,11 @@ namespace CampusMarket.Data
             builder.Entity<Favorite>()
                 .HasIndex(f => new { f.UserId, f.ListingId })
                 .IsUnique();
+
+            // A listing appears only once in a user's cart (adding it again increases the quantity)
+            builder.Entity<CartItem>()
+                .HasIndex(ci => new { ci.UserId, ci.ListingId })
+                .IsUnique();
         }
     }
 }
