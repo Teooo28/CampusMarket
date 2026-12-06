@@ -181,6 +181,12 @@ namespace CampusMarket.Controllers
                     break;
                 }
 
+                if (listing.SellerId == userId)
+                {
+                    problem = $"You cannot reserve your own listing '{listing.Title}'. Remove it from your cart.";
+                    break;
+                }
+
                 var quantity = item.Quantity;
 
                 // One SQL statement: "decrease Stock only if there is enough". The check and the decrease happen

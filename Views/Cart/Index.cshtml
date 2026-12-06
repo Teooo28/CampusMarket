@@ -1,8 +1,10 @@
 ﻿@model CampusMarket.Models.ViewModels.CartViewModel
 @using CampusMarket.Models.Enums
+@using System.Security.Claims
 
 @{
     ViewData["Title"] = "My Cart";
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 }
 
 <h2 class="mb-3">My Cart</h2>
@@ -41,7 +43,11 @@ else
                                     <a asp-controller="Listings" asp-action="Details" asp-route-id="@listing.Id" class="fw-semibold text-decoration-none">
                                         @listing.Title
                                     </a>
-                                    @if (listing.Status != ListingStatus.Approved)
+                                    @if (listing.SellerId == currentUserId)
+                                    {
+                                        <div class="small text-danger">This is your own listing, you cannot reserve it. Remove it from the cart.</div>
+                                    }
+                                    else if (listing.Status != ListingStatus.Approved)
                                     {
                                         <div class="small text-danger">This listing is no longer available.</div>
                                     }

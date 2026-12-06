@@ -155,6 +155,13 @@ namespace CampusMarket.Controllers
                 return false;
             }
 
+            // A seller cannot buy from himself
+            if (listing.SellerId == userId)
+            {
+                TempData["Error"] = "You cannot add your own listing to the cart.";
+                return false;
+            }
+
             if (quantity < 1)
             {
                 TempData["Error"] = "Quantity must be at least 1.";
