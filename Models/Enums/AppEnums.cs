@@ -17,6 +17,13 @@ namespace CampusMarket.Models.Enums
         Rejected = 2
     }
 
+    public enum ReservationStatus
+    {
+        Pending = 0,
+        Confirmed = 1,
+        Cancelled = 2
+    }
+
     public enum RequestStatus
     {
         Pending = 0,

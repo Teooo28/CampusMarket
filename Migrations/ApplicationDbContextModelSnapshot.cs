@@ -295,6 +295,9 @@ namespace CampusMarket.Migrations
                     b.Property<DateTime>("ReservedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("TotalPrice")
                         .HasColumnType("decimal(18,2)");
 

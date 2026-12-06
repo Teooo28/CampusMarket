@@ -1,0 +1,16 @@
+@using CampusMarket.Models.Enums
+@model ReservationStatus
+
+@* Colored label for the status of a reservation *@
+@switch (Model)
+{
+    case ReservationStatus.Pending:
+        <span class="badge bg-warning text-dark">Pending</span>
+        break;
+    case ReservationStatus.Confirmed:
+        <span class="badge bg-success">Confirmed</span>
+        break;
+    default:
+        <span class="badge bg-secondary">Cancelled</span>
+        break;
+}
