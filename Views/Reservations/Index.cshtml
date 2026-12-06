@@ -1,0 +1,48 @@
+@model List<CampusMarket.Models.Reservation>
+
+@{
+    ViewData["Title"] = "My Reservations";
+}
+
+<h2 class="mb-3">My Reservations</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        You have no reservations yet.
+        <a asp-controller="Home" asp-action="Index" class="alert-link">Browse the catalog</a> and reserve something.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Listing</th>
+                    <th>Quantity</th>
+                    <th>Total</th>
+                    <th>Reserved on</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var reservation in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="@reservation.Listing!.ImagePath" alt="@reservation.Listing.Title" class="rounded" style="width: 80px; height: 60px; object-fit: cover;" />
+                                <a asp-controller="Listings" asp-action="Details" asp-route-id="@reservation.ListingId" class="fw-semibold text-decoration-none">
+                                    @reservation.Listing.Title
+                                </a>
+                            </div>
+                        </td>
+                        <td>@reservation.Quantity</td>
+                        <td class="text-nowrap fw-semibold">@reservation.TotalPrice.ToString("0.00") RON</td>
+                        <td class="text-nowrap">@reservation.ReservedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
