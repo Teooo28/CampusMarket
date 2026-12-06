@@ -46,6 +46,11 @@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             @await Component.InvokeAsync("CartCount")
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Reservations" asp-action="Index">
+                                    <i class="bi bi-bag-check me-1"></i>My Reservations
+                                </a>
+                            </li>
                         }
 
                         @* Menu visible only to administrators *@

@@ -94,7 +94,16 @@ else
         </table>
     </div>
 
-    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1"></i>Continue shopping
-    </a>
+    <div class="d-flex justify-content-between align-items-center">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Continue shopping
+        </a>
+
+        @* Reserves every item in the cart at once (stock is checked and decreased on the server) *@
+        <form asp-controller="Reservations" asp-action="Create" method="post">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-bag-check me-1"></i>Place reservation
+            </button>
+        </form>
+    </div>
 }
