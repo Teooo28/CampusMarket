@@ -150,6 +150,7 @@
                 </span>
                 @{
                     var ratedCount = item.Reviews.Count(r => r.Rating.HasValue);
+                    var hasUserReviewed = currentUserId != null && item.Reviews.Any(r => r.UserId == currentUserId);
                 }
                 <span class="small text-muted">
                     @if (ratedCount > 0)
@@ -169,31 +170,41 @@
                 {
                     if (User.Identity?.IsAuthenticated == true)
                     {
-                        <form asp-controller="Reviews" asp-action="Create" method="post" class="mb-4 pb-3 border-bottom">
-                            <input type="hidden" name="listingId" value="@item.Id" />
-
-                            <div class="mb-3">
-                                <label for="rating" class="form-label fw-semibold small">Rating (optional)</label>
-                                <select id="rating" name="rating" class="form-select">
-                                    <option value="">No rating (comment only)</option>
-                                    <option value="5">★★★★★ (5 - Excellent)</option>
-                                    <option value="4">★★★★☆ (4 - Good)</option>
-                                    <option value="3">★★★☆☆ (3 - Average)</option>
-                                    <option value="2">★★☆☆☆ (2 - Fair)</option>
-                                    <option value="1">★☆☆☆☆ (1 - Poor)</option>
-                                </select>
+                        if (hasUserReviewed)
+                        {
+                            <div class="alert alert-light border mb-4 small">
+                                <i class="bi bi-check-circle text-success me-1"></i>
+                                You have already reviewed this listing. You can edit or delete your review below.
                             </div>
+                        }
+                        else
+                        {
+                            <form asp-controller="Reviews" asp-action="Create" method="post" class="mb-4 pb-3 border-bottom">
+                                <input type="hidden" name="listingId" value="@item.Id" />
 
-                            <div class="mb-3">
-                                <label for="comment" class="form-label fw-semibold small">Comment (optional)</label>
-                                <textarea id="comment" name="comment" rows="3" maxlength="1000" class="form-control"
-                                          placeholder="Share your thoughts about this listing..."></textarea>
-                            </div>
+                                <div class="mb-3">
+                                    <label for="rating" class="form-label fw-semibold small">Rating (optional)</label>
+                                    <select id="rating" name="rating" class="form-select">
+                                        <option value="">No rating (comment only)</option>
+                                        <option value="5">★★★★★ (5 - Excellent)</option>
+                                        <option value="4">★★★★☆ (4 - Good)</option>
+                                        <option value="3">★★★☆☆ (3 - Average)</option>
+                                        <option value="2">★★☆☆☆ (2 - Fair)</option>
+                                        <option value="1">★☆☆☆☆ (1 - Poor)</option>
+                                    </select>
+                                </div>
 
-                            <button type="submit" class="btn btn-primary btn-sm">
-                                <i class="bi bi-send me-1"></i>Post Review
-                            </button>
-                        </form>
+                                <div class="mb-3">
+                                    <label for="comment" class="form-label fw-semibold small">Comment (optional)</label>
+                                    <textarea id="comment" name="comment" rows="3" maxlength="1000" class="form-control"
+                                              placeholder="Share your thoughts about this listing..."></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-send me-1"></i>Post Review
+                                </button>
+                            </form>
+                        }
                     }
                     else
                     {
@@ -215,7 +226,7 @@
                     <div class="d-flex flex-column gap-3">
                         @foreach (var review in item.Reviews.OrderByDescending(r => r.CreatedAt))
                         {
-                            var canModify = (currentUserId != null && review.UserId == currentUserId) || Model.IsAdmin;
+                            var isAuthor = currentUserId != null && review.UserId == currentUserId;
                             var authorName = !string.IsNullOrWhiteSpace(review.User?.DisplayName)
                                 ? review.User.DisplayName
                                 : (!string.IsNullOrWhiteSpace(review.User?.FullName) ? review.User.FullName : review.User?.Email);
@@ -226,13 +237,20 @@
                                         <strong>@authorName</strong>
                                         <span class="text-muted small ms-2">@review.CreatedAt.ToString("dd MMM yyyy")</span>
                                     </div>
-                                    @if (canModify)
+                                    @if (isAuthor)
                                     {
-                                        <form asp-controller="Reviews" asp-action="Delete" asp-route-id="@review.Id" method="post">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Delete entire review">
-                                                <i class="bi bi-trash"></i>
+                                        <div class="d-flex gap-1">
+                                            <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2"
+                                                    data-bs-toggle="collapse" data-bs-target="#edit-review-@review.Id"
+                                                    title="Edit review">
+                                                <i class="bi bi-pencil me-1"></i>Edit
                                             </button>
-                                        </form>
+                                            <form asp-controller="Reviews" asp-action="Delete" asp-route-id="@review.Id" method="post">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Delete review">
+                                                    <i class="bi bi-trash me-1"></i>Delete
+                                                </button>
+                                            </form>
+                                        </div>
                                     }
                                 </div>
 
@@ -246,7 +264,7 @@
                                             }
                                             <span class="text-dark small fw-semibold ms-1">@review.Rating.Value / 5</span>
                                         </div>
-                                        @if (canModify)
+                                        @if (isAuthor)
                                         {
                                             <form asp-controller="Reviews" asp-action="DeleteRating" asp-route-id="@review.Id" method="post">
                                                 <button type="submit" class="btn btn-link btn-sm text-danger p-0 text-decoration-none">
@@ -261,7 +279,7 @@
                                 {
                                     <div class="d-flex align-items-start justify-content-between gap-2">
                                         <p class="mb-0">@review.Comment</p>
-                                        @if (canModify)
+                                        @if (isAuthor)
                                         {
                                             <form asp-controller="Reviews" asp-action="DeleteComment" asp-route-id="@review.Id" method="post" class="flex-shrink-0">
                                                 <button type="submit" class="btn btn-link btn-sm text-danger p-0 text-decoration-none">
@@ -269,6 +287,38 @@
                                                 </button>
                                             </form>
                                         }
+                                    </div>
+                                }
+
+                                @if (isAuthor)
+                                {
+                                    <div class="collapse mt-3 pt-3 border-top" id="edit-review-@review.Id">
+                                        <form asp-controller="Reviews" asp-action="Edit" asp-route-id="@review.Id" method="post">
+                                            <div class="mb-2">
+                                                <label class="form-label fw-semibold small">Update Rating (optional)</label>
+                                                <select name="rating" class="form-select form-select-sm">
+                                                    <option value="" selected="@(!review.Rating.HasValue)">No rating (comment only)</option>
+                                                    <option value="5" selected="@(review.Rating == 5)">★★★★★ (5 - Excellent)</option>
+                                                    <option value="4" selected="@(review.Rating == 4)">★★★★☆ (4 - Good)</option>
+                                                    <option value="3" selected="@(review.Rating == 3)">★★★☆☆ (3 - Average)</option>
+                                                    <option value="2" selected="@(review.Rating == 2)">★★☆☆☆ (2 - Fair)</option>
+                                                    <option value="1" selected="@(review.Rating == 1)">★☆☆☆☆ (1 - Poor)</option>
+                                                </select>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label fw-semibold small">Update Comment (optional)</label>
+                                                <textarea name="comment" rows="2" maxlength="1000" class="form-control form-control-sm">@review.Comment</textarea>
+                                            </div>
+                                            <div class="d-flex gap-2">
+                                                <button type="submit" class="btn btn-primary btn-sm">
+                                                    <i class="bi bi-check-lg me-1"></i>Save Changes
+                                                </button>
+                                                <button type="button" class="btn btn-outline-secondary btn-sm"
+                                                        data-bs-toggle="collapse" data-bs-target="#edit-review-@review.Id">
+                                                    Cancel
+                                                </button>
+                                            </div>
+                                        </form>
                                     </div>
                                 }
                             </div>
