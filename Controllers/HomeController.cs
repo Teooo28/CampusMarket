@@ -5,6 +5,7 @@ using CampusMarket.Models.Enums;
 using CampusMarket.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace CampusMarket.Controllers
 {
@@ -71,6 +72,20 @@ namespace CampusMarket.Controllers
                 .Take(PageSize)
                 .ToListAsync();
 
+            var favoriteIds = new HashSet<int>();
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (!string.IsNullOrEmpty(userId))
+                {
+                    favoriteIds = (await _context.Favorites
+                        .Where(f => f.UserId == userId)
+                        .Select(f => f.ListingId)
+                        .ToListAsync())
+                        .ToHashSet();
+                }
+            }
+
             var viewModel = new ProductCatalogViewModel
             {
                 Listings = listings,
@@ -81,7 +96,8 @@ namespace CampusMarket.Controllers
                 SelectedCategoryName = selectedCategoryName,
                 SearchTerm = trimmedSearch,
                 Condition = condition,
-                SortBy = sortBy
+                SortBy = sortBy,
+                FavoriteListingIds = favoriteIds
             };
 
             return View(viewModel);
