@@ -72,6 +72,17 @@ namespace CampusMarket.Controllers
             };
 
             _context.Reviews.Add(review);
+
+            if (listing.SellerId != userId)
+            {
+                _context.Notifications.Add(new Notification
+                {
+                    UserId = listing.SellerId,
+                    Message = $"Someone left a new review on your listing '{listing.Title}'.",
+                    LinkUrl = Url.Action("Details", "Listings", new { id = listing.Id })
+                });
+            }
+
             await _context.SaveChangesAsync();
 
             await RecalculateAverageRatingAsync(listingId);

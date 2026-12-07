@@ -19,6 +19,7 @@ namespace CampusMarket.Data
         public DbSet<Favorite> Favorites { get; set; }
         public DbSet<SellerRequest> SellerRequests { get; set; }
         public DbSet<Faq> Faqs { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -81,6 +82,12 @@ namespace CampusMarket.Data
             builder.Entity<CartItem>()
                 .HasIndex(ci => new { ci.UserId, ci.ListingId })
                 .IsUnique();
+
+            builder.Entity<Notification>()
+                .HasOne(n => n.User)
+                .WithMany()
+                .HasForeignKey(n => n.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

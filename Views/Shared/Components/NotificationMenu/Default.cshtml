@@ -1,0 +1,60 @@
+﻿@model IEnumerable<CampusMarket.Models.Notification>
+
+@{
+    int unreadCount = ViewBag.UnreadCount ?? 0;
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+}
+
+<li class="nav-item dropdown">
+    <a class="nav-link position-relative" href="#" id="notificationsDropdown"
+       role="button" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
+        <i class="bi bi-bell fs-5"></i>
+        @if (unreadCount > 0)
+        {
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
+                @(unreadCount > 9 ? "9+" : unreadCount.ToString())
+            </span>
+        }
+    </a>
+
+    <div class="dropdown-menu dropdown-menu-end shadow-sm p-0" aria-labelledby="notificationsDropdown" style="width: 320px;">
+        <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom bg-light">
+            <span class="fw-semibold small">Notifications</span>
+            @if (unreadCount > 0)
+            {
+                <form asp-controller="Notifications" asp-action="MarkAllAsRead" method="post">
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none small">
+                        Mark all read
+                    </button>
+                </form>
+            }
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="px-3 py-3 text-muted small text-center">No notifications yet.</div>
+        }
+        else
+        {
+            <div class="list-group list-group-flush">
+                @foreach (var n in Model)
+                {
+                    <a asp-controller="Notifications" asp-action="Open" asp-route-id="@n.Id"
+                       class="list-group-item list-group-item-action py-2 px-3 @(n.IsRead ? "" : "bg-primary-subtle")">
+                        <div class="small @(n.IsRead ? "" : "fw-semibold")">@n.Message</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">
+                            @n.CreatedAt.ToLocalTime().ToString("dd MMM, HH:mm")
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+
+        <div class="border-top text-center py-2">
+            <a asp-controller="Notifications" asp-action="Index" class="small text-decoration-none fw-semibold">
+                View all notifications
+            </a>
+        </div>
+    </div>
+</li>
