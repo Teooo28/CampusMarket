@@ -34,6 +34,15 @@
                         @* Dynamic menu with the categories stored in the database *@
                         @await Component.InvokeAsync("CategoryMenu")
 
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Favorites" asp-action="Index">
+                                    <i class="bi bi-heart me-1"></i>Favorites
+                                </a>
+                            </li>
+                        }
+
                         @* Menu visible only to administrators *@
                         @if (User.IsInRole(AppRoles.Admin))
                         {

@@ -133,6 +133,9 @@ else
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
         @foreach (var item in Model.Listings)
         {
+            var isFavorite = Model.FavoriteListingIds.Contains(item.Id);
+            var favAction = User.Identity?.IsAuthenticated == true ? "Toggle" : "LoginToToggle";
+
             <div class="col">
                 <div class="card h-100 shadow-sm listing-card">
                     <img src="@item.ImagePath" class="card-img-top listing-card-img" alt="@item.Title" />
@@ -160,40 +163,52 @@ else
                                 </span>
                             </div>
 
-                            @if (currentUserId != null && item.SellerId == currentUserId)
-                            {
-                                @* A seller cannot reserve his own listing *@
-                                <button type="button" class="btn btn-outline-secondary w-100" disabled>
-                                    <i class="bi bi-person-check me-1"></i>Your listing
-                                </button>
-                            }
-                            else if (item.Stock <= 0)
-                            {
-                                <button type="button" class="btn btn-primary w-100" disabled>
-                                    <i class="bi bi-cart-plus me-1"></i>Out of stock
-                                </button>
-                            }
-                            else if (User.Identity?.IsAuthenticated == true)
-                            {
-                                <form asp-controller="Cart" asp-action="Add" method="post">
+                            <div class="d-flex gap-2">
+                                @if (currentUserId != null && item.SellerId == currentUserId)
+                                {
+                                    @* A seller cannot reserve his own listing *@
+                                    <button type="button" class="btn btn-outline-secondary flex-grow-1" disabled>
+                                        <i class="bi bi-person-check me-1"></i>Your listing
+                                    </button>
+                                }
+                                else if (item.Stock <= 0)
+                                {
+                                    <button type="button" class="btn btn-primary flex-grow-1" disabled>
+                                        <i class="bi bi-cart-plus me-1"></i>Out of stock
+                                    </button>
+                                }
+                                else if (User.Identity?.IsAuthenticated == true)
+                                {
+                                    <form asp-controller="Cart" asp-action="Add" method="post" class="flex-grow-1">
+                                        <input type="hidden" name="listingId" value="@item.Id" />
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="btn btn-primary w-100">
+                                            <i class="bi bi-cart-plus me-1"></i>Add to Cart
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    @* The visitor is sent to the login page and the listing is added right after logging in *@
+                                    <form asp-controller="Cart" asp-action="LoginToAdd" method="post" class="flex-grow-1">
+                                        <input type="hidden" name="listingId" value="@item.Id" />
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="btn btn-primary w-100">
+                                            <i class="bi bi-box-arrow-in-right me-1"></i>Log in to add to cart
+                                        </button>
+                                    </form>
+                                }
+
+                                <form asp-controller="Favorites" asp-action="@favAction" method="post">
                                     <input type="hidden" name="listingId" value="@item.Id" />
                                     <input type="hidden" name="returnUrl" value="@returnUrl" />
-                                    <button type="submit" class="btn btn-primary w-100">
-                                        <i class="bi bi-cart-plus me-1"></i>Add to Cart
+                                    <button type="submit"
+                                            class="btn @(isFavorite ? "btn-danger" : "btn-outline-danger")"
+                                            title="@(isFavorite ? "Remove from Favorites" : "Save to Favorites")">
+                                        <i class="bi @(isFavorite ? "bi-heart-fill" : "bi-heart")"></i>
                                     </button>
                                 </form>
-                            }
-                            else
-                            {
-                                @* The visitor is sent to the login page and the listing is added right after logging in *@
-                                <form asp-controller="Cart" asp-action="LoginToAdd" method="post">
-                                    <input type="hidden" name="listingId" value="@item.Id" />
-                                    <input type="hidden" name="returnUrl" value="@returnUrl" />
-                                    <button type="submit" class="btn btn-primary w-100">
-                                        <i class="bi bi-box-arrow-in-right me-1"></i>Log in to add to cart
-                                    </button>
-                                </form>
-                            }
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -206,8 +221,8 @@ else
         <nav aria-label="Catalog pagination" class="mt-4">
             <ul class="pagination justify-content-center">
                 <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
-                    <a class="page-link" asp-action="Index" 
-                       asp-route-page="@(Model.CurrentPage - 1)" 
+                    <a class="page-link" asp-action="Index"
+                       asp-route-page="@(Model.CurrentPage - 1)"
                        asp-route-categoryId="@Model.CategoryId"
                        asp-route-searchTerm="@Model.SearchTerm"
                        asp-route-condition="@Model.Condition" asp-route-sortBy="@Model.SortBy">
@@ -218,22 +233,22 @@ else
                 @for (int i = 1; i <= Model.TotalPages; i++)
                 {
                     <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
-                        <a class="page-link" asp-action="Index" 
-                        asp-route-page="@i" 
-                        asp-route-categoryId="@Model.CategoryId"
-                        asp-route-searchTerm="@Model.SearchTerm"
-                        asp-route-condition="@Model.Condition" asp-route-sortBy="@Model.SortBy">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-page="@i"
+                           asp-route-categoryId="@Model.CategoryId"
+                           asp-route-searchTerm="@Model.SearchTerm"
+                           asp-route-condition="@Model.Condition" asp-route-sortBy="@Model.SortBy">
                             @i
                         </a>
                     </li>
                 }
 
                 <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
-                    <a class="page-link" asp-action="Index" 
-                    asp-route-page="@(Model.CurrentPage + 1)" 
-                    asp-route-categoryId="@Model.CategoryId"
-                    asp-route-searchTerm="@Model.SearchTerm"
-                    asp-route-condition="@Model.Condition" asp-route-sortBy="@Model.SortBy">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-page="@(Model.CurrentPage + 1)"
+                       asp-route-categoryId="@Model.CategoryId"
+                       asp-route-searchTerm="@Model.SearchTerm"
+                       asp-route-condition="@Model.Condition" asp-route-sortBy="@Model.SortBy">
                         Next
                     </a>
                 </li>

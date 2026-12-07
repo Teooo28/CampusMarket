@@ -13,6 +13,7 @@ namespace CampusMarket.Models.ViewModels
         public string? SearchTerm { get; set; }
         public ProductCondition? Condition { get; set; }
         public CatalogSortOrder? SortBy { get; set; }
+        public HashSet<int> FavoriteListingIds { get; set; } = new();
 
         public bool HasPreviousPage => CurrentPage > 1;
         public bool HasNextPage => CurrentPage < TotalPages;
