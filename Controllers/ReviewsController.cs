@@ -31,6 +31,17 @@ namespace CampusMarket.Controllers
                 return NotFound();
             }
 
+            var userId = GetUserId();
+
+            var alreadyReviewed = await _context.Reviews
+                .AnyAsync(r => r.ListingId == listingId && r.UserId == userId);
+
+            if (alreadyReviewed)
+            {
+                TempData["Error"] = "You have already reviewed this listing. You can edit your existing review.";
+                return RedirectToAction("Details", "Listings", new { id = listingId });
+            }
+
             var trimmedComment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim();
 
             if (!rating.HasValue && trimmedComment == null)
@@ -54,7 +65,7 @@ namespace CampusMarket.Controllers
             var review = new Review
             {
                 ListingId = listingId,
-                UserId = GetUserId(),
+                UserId = userId,
                 Rating = rating,
                 Comment = trimmedComment,
                 CreatedAt = DateTime.UtcNow
@@ -66,6 +77,47 @@ namespace CampusMarket.Controllers
             await RecalculateAverageRatingAsync(listingId);
 
             TempData["Success"] = "Your review has been posted.";
+            return RedirectToAction("Details", "Listings", new { id = listingId });
+        }
+
+        // POST: /Reviews/Edit/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, int? rating, string? comment)
+        {
+            var review = await _context.Reviews.FindAsync(id);
+            if (review == null) return NotFound();
+
+            if (review.UserId != GetUserId()) return Forbid();
+
+            var listingId = review.ListingId;
+            var trimmedComment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim();
+
+            if (!rating.HasValue && trimmedComment == null)
+            {
+                TempData["Error"] = "Please provide a star rating, a comment, or both.";
+                return RedirectToAction("Details", "Listings", new { id = listingId });
+            }
+
+            if (rating.HasValue && (rating.Value < 1 || rating.Value > 5))
+            {
+                TempData["Error"] = "Rating must be between 1 and 5 stars.";
+                return RedirectToAction("Details", "Listings", new { id = listingId });
+            }
+
+            if (trimmedComment != null && trimmedComment.Length > 1000)
+            {
+                TempData["Error"] = "Comment cannot exceed 1000 characters.";
+                return RedirectToAction("Details", "Listings", new { id = listingId });
+            }
+
+            review.Rating = rating;
+            review.Comment = trimmedComment;
+            await _context.SaveChangesAsync();
+
+            await RecalculateAverageRatingAsync(listingId);
+
+            TempData["Success"] = "Your review has been updated.";
             return RedirectToAction("Details", "Listings", new { id = listingId });
         }
 
@@ -82,7 +134,6 @@ namespace CampusMarket.Controllers
             var listingId = review.ListingId;
             review.Rating = null;
 
-            // If there is no comment left either, remove the entire review row
             if (string.IsNullOrWhiteSpace(review.Comment))
             {
                 _context.Reviews.Remove(review);
@@ -108,7 +159,6 @@ namespace CampusMarket.Controllers
             var listingId = review.ListingId;
             review.Comment = null;
 
-            // If there is no rating left either, remove the entire review row
             if (!review.Rating.HasValue)
             {
                 _context.Reviews.Remove(review);
