@@ -35,6 +35,8 @@ namespace CampusMarket.Controllers
             var listing = await _context.Listings
                 .Include(l => l.Category)
                 .Include(l => l.Seller)
+                .Include(l => l.Reviews)
+                    .ThenInclude(r => r.User)
                 .FirstOrDefaultAsync(l => l.Id == id);
 
             if (listing == null) return NotFound();

@@ -150,6 +150,27 @@ else
                                 @item.Title
                             </a>
                         </h5>
+
+                        <div class="small mb-2">
+                            @if (item.AverageRating > 0)
+                            {
+                                var rounded = (int)Math.Round(item.AverageRating, MidpointRounding.AwayFromZero);
+                                <span class="text-warning">
+                                    @for (int s = 1; s <= 5; s++)
+                                    {
+                                        <i class="bi @(s <= rounded ? "bi-star-fill" : "bi-star")"></i>
+                                    }
+                                </span>
+                                <span class="text-muted ms-1">@item.AverageRating.ToString("0.0")</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">
+                                    <i class="bi bi-star me-1"></i>No ratings yet
+                                </span>
+                            }
+                        </div>
+
                         <p class="card-text text-muted small">
                             @(item.Description.Length > 90 ? item.Description.Substring(0, 90) + "..." : item.Description)
                         </p>
