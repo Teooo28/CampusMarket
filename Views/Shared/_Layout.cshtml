@@ -72,6 +72,10 @@
                         }
                     </ul>
 
+                    <ul class="navbar-nav me-2">
+                        @await Component.InvokeAsync("NotificationMenu")
+                    </ul>
+
                     <partial name="_LoginPartial" />
                 </div>
             </div>

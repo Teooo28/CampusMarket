@@ -1,4 +1,5 @@
 ﻿using CampusMarket.Data;
+using CampusMarket.Models;
 using CampusMarket.Models.Enums;
 using CampusMarket.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -58,6 +59,14 @@ namespace CampusMarket.Controllers
 
             listing.Status = ListingStatus.Approved;
             listing.AdminFeedback = null; // an approved listing has no rejection reason
+
+            _context.Notifications.Add(new Notification
+            {
+                UserId = listing.SellerId,
+                Message = $"Your listing '{listing.Title}' was approved and is now live!",
+                LinkUrl = Url.Action("Details", "Listings", new { id = listing.Id })
+            });
+
             await _context.SaveChangesAsync();
 
             TempData["Success"] = $"Listing '{listing.Title}' was approved and is now public.";
@@ -91,6 +100,14 @@ namespace CampusMarket.Controllers
 
             listing.Status = ListingStatus.Rejected;
             listing.AdminFeedback = reason;
+
+            _context.Notifications.Add(new Notification
+            {
+                UserId = listing.SellerId,
+                Message = $"Your listing '{listing.Title}' was rejected. Reason: {reason}",
+                LinkUrl = Url.Action("Details", "Listings", new { id = listing.Id })
+            });
+
             await _context.SaveChangesAsync();
 
             TempData["Success"] = $"Listing '{listing.Title}' was rejected. The seller can see your feedback.";

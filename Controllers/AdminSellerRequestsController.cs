@@ -67,6 +67,14 @@ namespace CampusMarket.Controllers
 
             request.Status = RequestStatus.Approved;
             request.ReviewedAt = DateTime.UtcNow;
+
+            _context.Notifications.Add(new Notification
+            {
+                UserId = request.UserId,
+                Message = "Congratulations! Your seller request was approved. You can now post listings.",
+                LinkUrl = Url.Action("MyListings", "Listings")
+            });
+
             await _context.SaveChangesAsync();
 
             TempData["Success"] = $"{request.User.FullName} is now a seller.";
@@ -93,6 +101,14 @@ namespace CampusMarket.Controllers
 
             request.Status = RequestStatus.Rejected;
             request.ReviewedAt = DateTime.UtcNow;
+
+            _context.Notifications.Add(new Notification
+            {
+                UserId = request.UserId,
+                Message = "Your seller request was rejected by an administrator.",
+                LinkUrl = Url.Action("Index", "Home")
+            });
+
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "The request was rejected.";
