@@ -104,7 +104,8 @@ namespace CampusMarket.Controllers
             _context.Notifications.Add(new Notification
             {
                 UserId = listing.SellerId,
-                Message = $"Your listing '{listing.Title}' was rejected. Reason: {reason}",
+                // The title and the reason can be long, so the text is cut to fit the 300 characters of a notification
+                Message = Notification.Fit($"Your listing '{listing.Title}' was rejected. Reason: {reason}"),
                 LinkUrl = Url.Action("Details", "Listings", new { id = listing.Id })
             });
 

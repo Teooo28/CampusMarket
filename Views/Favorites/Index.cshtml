@@ -1,4 +1,5 @@
 ﻿@model IEnumerable<CampusMarket.Models.Favorite>
+@using CampusMarket.Helpers
 
 @{
     ViewData["Title"] = "My Favorites";
@@ -35,16 +36,37 @@ else
                     <div class="card-body d-flex flex-column">
                         <div class="d-flex justify-content-between align-items-start mb-1">
                             <span class="badge bg-light text-dark border">@item.Category?.Name</span>
-                            <span class="badge bg-secondary">@item.Condition</span>
+                            <span class="badge bg-secondary">@item.Condition.GetDisplayName()</span>
                         </div>
 
                         <h5 class="card-title mt-2">
-                            <a asp-controller="Listings" asp-action="Details" asp-route-id="@item.Id" class="text-decoration-none text-dark">
+                            <a asp-controller="Listings" asp-action="Details" asp-route-id="@item.Id" class="text-decoration-none text-dark stretched-link">
                                 @item.Title
                             </a>
                         </h5>
 
-                        <div class="mt-auto pt-2 border-top">
+                        <div class="small mb-2">
+                            @if (item.AverageRating > 0)
+                            {
+                                var rounded = (int)Math.Round(item.AverageRating, MidpointRounding.AwayFromZero);
+                                <span class="text-warning">
+                                    @for (int s = 1; s <= 5; s++)
+                                    {
+                                        <i class="bi @(s <= rounded ? "bi-star-fill" : "bi-star")"></i>
+                                    }
+                                </span>
+                                <span class="text-muted ms-1">@item.AverageRating.ToString("0.0")</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">
+                                    <i class="bi bi-star me-1"></i>No ratings yet
+                                </span>
+                            }
+                        </div>
+
+                        @* position-relative z-2 keeps the buttons above the card-wide link, so they stay clickable *@
+                        <div class="mt-auto pt-2 border-top position-relative z-2">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <span class="fw-bold text-primary fs-5">@item.Price.ToString("0.00") RON</span>
                                 <span class="small @(item.Stock > 0 ? "text-success" : "text-danger")">
@@ -60,18 +82,13 @@ else
                                     </button>
                                 </form>
 
-                                <div class="d-flex gap-2">
-                                    <a asp-controller="Listings" asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-secondary btn-sm flex-grow-1">
-                                        <i class="bi bi-eye me-1"></i>Details
-                                    </a>
-                                    <form asp-controller="Favorites" asp-action="Toggle" method="post" class="flex-grow-1">
-                                        <input type="hidden" name="listingId" value="@item.Id" />
-                                        <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Favorites")" />
-                                        <button type="submit" class="btn btn-outline-danger btn-sm w-100">
-                                            <i class="bi bi-heartbreak me-1"></i>Remove
-                                        </button>
-                                    </form>
-                                </div>
+                                <form asp-controller="Favorites" asp-action="Toggle" method="post">
+                                    <input type="hidden" name="listingId" value="@item.Id" />
+                                    <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Favorites")" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                        <i class="bi bi-heartbreak me-1"></i>Remove
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     </div>

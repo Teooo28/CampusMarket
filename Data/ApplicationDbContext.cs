@@ -55,6 +55,11 @@ namespace CampusMarket.Data
                 .HasForeignKey(r => r.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // One review per user and listing (also enforced by the database, not only by the controller)
+            builder.Entity<Review>()
+                .HasIndex(r => new { r.ListingId, r.UserId })
+                .IsUnique();
+
             builder.Entity<CartItem>()
                 .HasOne(ci => ci.User)
                 .WithMany(u => u.CartItems)

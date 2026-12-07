@@ -71,8 +71,9 @@ namespace CampusMarket.Controllers
             _context.Notifications.Add(new Notification
             {
                 UserId = request.UserId,
-                Message = "Congratulations! Your seller request was approved. You can now post listings.",
-                LinkUrl = Url.Action("MyListings", "Listings")
+                // The Seller role reaches the login cookie only at the next login, so the user must log in again
+                Message = "Congratulations! Your seller request was approved. Log out and log in again to start posting listings.",
+                LinkUrl = Url.Action("Index", "Home")
             });
 
             await _context.SaveChangesAsync();

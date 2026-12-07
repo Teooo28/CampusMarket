@@ -42,8 +42,8 @@ erDiagram
         int Rating "Nullable (1-5)"
         string Comment "Nullable"
         datetime CreatedAt
-        int ListingId FK
-        string UserId FK
+        int ListingId FK "Unique with UserId"
+        string UserId FK "Unique with ListingId"
     }
 
     CartItem {
@@ -70,6 +70,15 @@ erDiagram
         int ListingId FK "Unique with UserId"
     }
 
+    Notification {
+        int Id PK
+        string Message "Max 300"
+        string LinkUrl "Nullable, max 200"
+        bool IsRead
+        datetime CreatedAt
+        string UserId FK
+    }
+
     SellerRequest {
         int Id PK
         int Status "Enum: Pending, Approved, Rejected"
@@ -93,6 +102,7 @@ erDiagram
     ApplicationUser ||--o{ Reservation : "places (Restrict)"
     ApplicationUser ||--o{ Favorite : "saves (Restrict)"
     ApplicationUser ||--o{ SellerRequest : "submits (Cascade)"
+    ApplicationUser ||--o{ Notification : "receives (Restrict)"
     Listing ||--o{ Review : "receives (Cascade)"
     Listing ||--o{ CartItem : "in cart (Cascade)"
     Listing ||--o{ Reservation : "reserved in (Cascade)"
