@@ -84,6 +84,14 @@ namespace CampusMarket.Controllers
             }
             else
             {
+                _context.Notifications.Add(new Notification
+                {
+                    UserId = reservation.UserId,
+                    Message = Notification.Fit($"Your reservation for '{reservation.Listing!.Title}' was confirmed by the seller."),
+                    LinkUrl = Url.Action(nameof(Index), "Reservations")
+                });
+                await _context.SaveChangesAsync();
+
                 TempData["Success"] = "Reservation confirmed.";
             }
 
@@ -140,6 +148,23 @@ namespace CampusMarket.Controllers
             await _context.Listings
                 .Where(l => l.Id == listingId)
                 .ExecuteUpdateAsync(s => s.SetProperty(l => l.Stock, l => l.Stock + quantity));
+
+            // Tell the other side: the buyer if the seller cancelled, the seller if the buyer cancelled
+            var title = reservation.Listing!.Title;
+            _context.Notifications.Add(isSeller
+                ? new Notification
+                {
+                    UserId = reservation.UserId,
+                    Message = Notification.Fit($"Your reservation for '{title}' was cancelled by the seller."),
+                    LinkUrl = Url.Action(nameof(Index), "Reservations")
+                }
+                : new Notification
+                {
+                    UserId = reservation.Listing.SellerId,
+                    Message = Notification.Fit($"A reservation for your listing '{title}' was cancelled by the buyer."),
+                    LinkUrl = Url.Action(nameof(Received), "Reservations")
+                });
+            await _context.SaveChangesAsync();
 
             await transaction.CommitAsync();
 
@@ -208,6 +233,14 @@ namespace CampusMarket.Controllers
                     Quantity = quantity,
                     TotalPrice = listing.Price * quantity,
                     ReservedAt = DateTime.UtcNow
+                });
+
+                // The seller finds out about the new reservation (saved together with it, in the same transaction)
+                _context.Notifications.Add(new Notification
+                {
+                    UserId = listing.SellerId,
+                    Message = Notification.Fit($"New reservation: {quantity} x '{listing.Title}'. Confirm or cancel it."),
+                    LinkUrl = Url.Action(nameof(Received), "Reservations")
                 });
             }
 

@@ -170,7 +170,14 @@
                 {
                     if (User.Identity?.IsAuthenticated == true)
                     {
-                        if (hasUserReviewed)
+                        if (Model.IsOwner)
+                        {
+                            <div class="alert alert-light border mb-4 small">
+                                <i class="bi bi-info-circle text-primary me-1"></i>
+                                You cannot review your own listing.
+                            </div>
+                        }
+                        else if (hasUserReviewed)
                         {
                             <div class="alert alert-light border mb-4 small">
                                 <i class="bi bi-check-circle text-success me-1"></i>

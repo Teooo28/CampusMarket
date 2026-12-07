@@ -33,6 +33,13 @@ namespace CampusMarket.Controllers
 
             var userId = GetUserId();
 
+            // A seller cannot rate his own listing (he could raise his own average)
+            if (listing.SellerId == userId)
+            {
+                TempData["Error"] = "You cannot review your own listing.";
+                return RedirectToAction("Details", "Listings", new { id = listingId });
+            }
+
             var alreadyReviewed = await _context.Reviews
                 .AnyAsync(r => r.ListingId == listingId && r.UserId == userId);
 
@@ -73,17 +80,23 @@ namespace CampusMarket.Controllers
 
             _context.Reviews.Add(review);
 
-            if (listing.SellerId != userId)
+            _context.Notifications.Add(new Notification
             {
-                _context.Notifications.Add(new Notification
-                {
-                    UserId = listing.SellerId,
-                    Message = $"Someone left a new review on your listing '{listing.Title}'.",
-                    LinkUrl = Url.Action("Details", "Listings", new { id = listing.Id })
-                });
-            }
+                UserId = listing.SellerId,
+                Message = Notification.Fit($"Someone left a new review on your listing '{listing.Title}'."),
+                LinkUrl = Url.Action("Details", "Listings", new { id = listing.Id })
+            });
 
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // Two clicks at the same moment: the unique index (ListingId, UserId) refused the second review
+                TempData["Error"] = "You have already reviewed this listing. You can edit your existing review.";
+                return RedirectToAction("Details", "Listings", new { id = listingId });
+            }
 
             await RecalculateAverageRatingAsync(listingId);
 

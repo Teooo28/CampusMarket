@@ -375,9 +375,10 @@ namespace CampusMarket.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ListingId");
-
                     b.HasIndex("UserId");
+
+                    b.HasIndex("ListingId", "UserId")
+                        .IsUnique();
 
                     b.ToTable("Reviews");
                 });

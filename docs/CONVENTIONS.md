@@ -29,6 +29,10 @@ ASP.NET Core MVC (.NET 10), C#, Entity Framework Core, SQL Server (LocalDB), ASP
 - Cart: `CartController` with POST `Cart/Add` (`listingId`, `quantity`, `returnUrl`), `Cart/UpdateQuantity`, `Cart/Remove`. Reuse `Cart/Add` for any "add to cart" button (e.g. from favorites); never create a second cart implementation.
 - Reservations: `ReservationsController` (`Index` = My Reservations, `Received` = seller view, `Create` from the cart, `Confirm`, `Cancel`). A reservation has a `ReservationStatus` (Pending, Confirmed, Cancelled). Stock is decreased when it is created and given back when it is cancelled, always inside a transaction with `ExecuteUpdateAsync`.
 - Navbar cart badge: `ViewComponents/CartCountViewComponent`.
+- Favorites: `FavoritesController` (`Index`, `Toggle`, `MoveToCart`, and `LoginToToggle`/`Resume` for visitors). One favorite per user and listing (unique index). A seller cannot favorite his own listing.
+- Reviews: `ReviewsController` (`Create`, `Edit`, `Delete`, `DeleteRating`, `DeleteComment`). One review per user and listing (unique index on `ListingId` + `UserId`); a seller cannot review his own listing. `Listing.AverageRating` is recalculated after every change of a rating.
+- Notifications: `Notification` model, `NotificationsController`, bell in the navbar (`ViewComponents/NotificationMenuViewComponent`). To notify a user, add a `Notification` (`UserId`, `Message`, `LinkUrl`) to the context and save it together with the action that caused it. ALWAYS wrap the text in `Notification.Fit(...)`: the column has 300 characters, and a longer text makes `SaveChanges` fail. Already used for: listing approved/rejected, seller request approved/rejected, new review, reservation created/confirmed/cancelled.
+- A new role (e.g. Seller after an approval) reaches the login cookie only at the next login, so messages must tell the user to log in again.
 - User profile: `ApplicationUser` has `DisplayName` (the username: unique, chosen by the user, shown in the UI; not named `Username` because SQL Server column names ignore case and it would clash with `UserName`), `FirstName`, `LastName`; the phone is `IdentityUser.PhoneNumber`. Login is with EMAIL: never change `IdentityUser.UserName` (it stays equal to the email). The username is also a claim in the login cookie (`AppClaims.Username`); read it with `User.FindFirst(AppClaims.Username)?.Value`. Old accounts without a username are redirected to `Profile/Edit` by a middleware in `Program.cs`. Shared validation rules: `Models/ProfileRules.cs`.
 
 ## 4. Messages to the user
@@ -63,7 +67,7 @@ ASP.NET Core MVC (.NET 10), C#, Entity Framework Core, SQL Server (LocalDB), ASP
 
 ## 8. Database
 - Never delete or edit existing migration files. Only add new ones.
-- Unique constraints are configured in `OnModelCreating` (e.g. category name, favorite per user+listing).
+- Unique constraints are configured in `OnModelCreating` (e.g. category name, favorite per user+listing, review per user+listing). Also catch `DbUpdateException` where two clicks at the same moment can hit the index.
 - Only listings with `Status == ListingStatus.Approved` are visible to visitors and in the catalog.
 
 ## 9. Running and Docker
