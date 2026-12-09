@@ -9,6 +9,8 @@ namespace CampusMarket.Models.Enums
         [Display(Name = "Price: Low to High")]
         PriceAsc = 1,
         [Display(Name = "Price: High to Low")]
-        PriceDesc = 2
+        PriceDesc = 2,
+        [Display(Name = "Rating: High to Low")]
+        RatingDesc = 3
     }
 }
