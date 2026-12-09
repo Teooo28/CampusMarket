@@ -22,4 +22,12 @@
 	
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Font used by the demo data seeder to write titles on pictures (a Linux container has no fonts installed) -->
+    <Content Include="Data\DemoAssets\DejaVuSans-Bold.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>

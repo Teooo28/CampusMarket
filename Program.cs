@@ -32,6 +32,13 @@ using (var scope = app.Services.CreateScope())
 
     await RoleSeeder.SeedRolesAsync(scope.ServiceProvider);
     await RoleSeeder.SeedAdminAsync(scope.ServiceProvider);
+
+    // Demo data for tests and presentations (accounts, listings, reviews, reservations...).
+    // Only in Development and only when "DemoData:Enabled" is true in appsettings.Development.json.
+    if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("DemoData:Enabled"))
+    {
+        await DemoDataSeeder.SeedAsync(scope.ServiceProvider);
+    }
 }
 
 // Configure the HTTP request pipeline.
