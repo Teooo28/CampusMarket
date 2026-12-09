@@ -44,7 +44,7 @@ else
                         </td>
                         <td>@reservation.Quantity</td>
                         <td class="text-nowrap">@reservation.TotalPrice.ToString("0.00") RON</td>
-                        <td class="text-nowrap">@reservation.ReservedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
+                        <td class="text-nowrap">@reservation.ReservedAt.ToAppTime().ToString("dd MMM yyyy, HH:mm")</td>
                         <td><partial name="_StatusBadge" model="reservation.Status" /></td>
                         <td class="text-end text-nowrap">
                             @if (reservation.Status == ReservationStatus.Pending)

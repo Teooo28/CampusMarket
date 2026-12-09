@@ -31,7 +31,7 @@ else
                     <td>@request.User?.FullName</td>
                     <td>@request.User?.Email</td>
                     <td>@request.Reason</td>
-                    <td>@request.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@request.CreatedAt.ToAppTime().ToString("dd.MM.yyyy HH:mm")</td>
                     <td>@request.Status</td>
                     <td>
                         @if (request.Status == RequestStatus.Pending)
