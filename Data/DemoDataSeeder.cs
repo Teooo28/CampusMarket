@@ -512,35 +512,44 @@ public static class DemoDataSeeder
     }
 
     // Creates the picture of every listing and returns the paths (like the real uploads, /uploads/...).
-    // First it tries to download a photo that matches the product (LoremFlickr gives a random Creative Commons photo
-    // for a search word; the same number always gives the same photo). If the internet is not reachable, or one
-    // download fails, a colored card with the title is drawn instead.
+    // For each listing, in this order:
+    //   1. your own photo from Data/DemoAssets/Photos (the file name starts with the listing number, e.g. 07.jpg);
+    //   2. a photo downloaded for the product (LoremFlickr gives a random Creative Commons photo for a search word;
+    //      the same number always gives the same photo);
+    //   3. a colored card with the title (when the internet is not reachable or a download fails).
     private static async Task<string[]> CreateImagesAsync(string webRootPath)
     {
         var folder = Path.Combine(webRootPath, "uploads");
         Directory.CreateDirectory(folder);
 
-        var photos = new byte[]?[Listings.Length];
-        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        var ownPhotos = FindOwnPhotos();
+        var missing = Enumerable.Range(0, Listings.Length).Where(i => !ownPhotos.ContainsKey(i)).ToList();
 
-        // The first photo is a test: if even this one fails (no internet), we do not wait for 48 timeouts
-        photos[0] = await DownloadPhotoAsync(http, 0) ?? await DownloadPhotoAsync(http, 0);
-        if (photos[0] != null)
+        var photos = new byte[]?[Listings.Length];
+        if (missing.Count > 0)
         {
-            using var limiter = new SemaphoreSlim(6); // at most 6 downloads at the same time
-            var downloads = Enumerable.Range(1, Listings.Length - 1).Select(async i =>
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+
+            // The first download is a test: if even this one fails (no internet), we do not wait for many timeouts
+            var first = missing[0];
+            photos[first] = await DownloadPhotoAsync(http, first) ?? await DownloadPhotoAsync(http, first);
+            if (photos[first] != null)
             {
-                await limiter.WaitAsync();
-                try
+                using var limiter = new SemaphoreSlim(6); // at most 6 downloads at the same time
+                var downloads = missing.Skip(1).Select(async i =>
                 {
-                    photos[i] = await DownloadPhotoAsync(http, i);
-                }
-                finally
-                {
-                    limiter.Release();
-                }
-            });
-            await Task.WhenAll(downloads);
+                    await limiter.WaitAsync();
+                    try
+                    {
+                        photos[i] = await DownloadPhotoAsync(http, i);
+                    }
+                    finally
+                    {
+                        limiter.Release();
+                    }
+                });
+                await Task.WhenAll(downloads);
+            }
         }
 
         var typeface = LoadFont();
@@ -550,11 +559,16 @@ public static class DemoDataSeeder
             var fileName = $"demo-photo-{i + 1:D2}.jpg";
             var filePath = Path.Combine(folder, fileName);
 
-            if (photos[i] != null)
+            var saved = false;
+            if (ownPhotos.TryGetValue(i, out var ownPath))
             {
-                File.WriteAllBytes(filePath, photos[i]!);
+                saved = TrySaveAsJpeg(File.ReadAllBytes(ownPath), filePath);
             }
-            else
+            if (!saved && photos[i] != null)
+            {
+                saved = TrySaveAsJpeg(photos[i]!, filePath);
+            }
+            if (!saved)
             {
                 DrawCard(filePath, Listings[i].Title, Listings[i].Category, typeface);
             }
@@ -564,6 +578,75 @@ public static class DemoDataSeeder
 
         typeface?.Dispose();
         return paths;
+    }
+
+    // Finds the photos put by hand in Data/DemoAssets/Photos. The file name must start with the listing number
+    // (01-... to 48-...), for example "07.jpg" or "07-headphones.png". The result maps listing index -> file.
+    private static Dictionary<int, string> FindOwnPhotos()
+    {
+        var result = new Dictionary<int, string>();
+        var folder = Path.Combine(AppContext.BaseDirectory, "Data", "DemoAssets", "Photos");
+        if (!Directory.Exists(folder))
+        {
+            return result;
+        }
+
+        var extensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+        foreach (var file in Directory.GetFiles(folder))
+        {
+            if (!extensions.Contains(Path.GetExtension(file).ToLowerInvariant()))
+            {
+                continue;
+            }
+
+            var name = Path.GetFileName(file);
+            var digits = new string(name.TakeWhile(char.IsDigit).ToArray());
+            if (int.TryParse(digits, out var number) && number >= 1 && number <= Listings.Length)
+            {
+                result[number - 1] = file;
+            }
+        }
+
+        return result;
+    }
+
+    // Decodes a picture and saves it as an 800x600 JPEG: the picture is scaled to cover the frame and the part
+    // outside is cut (centered), like the upload of a listing. Returns false if the bytes are not a valid picture.
+    private static bool TrySaveAsJpeg(byte[] source, string filePath)
+    {
+        try
+        {
+            const int targetWidth = 800;
+            const int targetHeight = 600;
+
+            using var original = SKBitmap.Decode(source);
+            if (original == null)
+            {
+                return false;
+            }
+
+            var scale = Math.Max((float)targetWidth / original.Width, (float)targetHeight / original.Height);
+            var cropWidth = targetWidth / scale;
+            var cropHeight = targetHeight / scale;
+            var area = new SKRect(
+                (original.Width - cropWidth) / 2, (original.Height - cropHeight) / 2,
+                (original.Width + cropWidth) / 2, (original.Height + cropHeight) / 2);
+
+            using var surface = SKSurface.Create(new SKImageInfo(targetWidth, targetHeight));
+            surface.Canvas.Clear(SKColors.White);
+            using var image = SKImage.FromBitmap(original);
+            surface.Canvas.DrawImage(image, area, new SKRect(0, 0, targetWidth, targetHeight),
+                new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear), null);
+
+            using var snapshot = surface.Snapshot();
+            using var data = snapshot.Encode(SKEncodedImageFormat.Jpeg, 85);
+            File.WriteAllBytes(filePath, data.ToArray());
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
     }
 
     // Downloads one 800x600 photo for the listing with this index; null if anything goes wrong

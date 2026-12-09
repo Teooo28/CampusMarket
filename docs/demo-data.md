@@ -6,6 +6,8 @@
   (Docker Compose also runs in Development). To turn it off, set it to `false`.
 - It is safe to restart the app: if the demo listings already exist, nothing is added again.
 - The random numbers use a fixed seed, so everybody gets the same data.
+- Your own photos: put them in `Data/DemoAssets/Photos` with the listing number at the start of the name (`07.jpg`, `07-headphones.png`).
+  The list of numbers and titles is in `Data/DemoAssets/Photos/README.txt`. A listing without your photo gets one of the pictures below.
 - The pictures are saved in `wwwroot/uploads` (`demo-photo-01.jpg`, ...), which is not committed to Git. The seeder first tries to
   download a photo that matches each product (LoremFlickr, by a search word; it needs internet). If the internet is not reachable, or a
   download fails, it draws a colored card with the title instead (the font is `Data/DemoAssets/DejaVuSans-Bold.ttf`).
