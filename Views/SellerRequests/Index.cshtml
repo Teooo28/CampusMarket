@@ -49,7 +49,7 @@ else
             @foreach (var request in Model)
             {
                 <tr>
-                    <td>@request.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@request.CreatedAt.ToAppTime().ToString("dd.MM.yyyy HH:mm")</td>
                     <td>@request.Reason</td>
                     <td>@request.Status</td>
                 </tr>

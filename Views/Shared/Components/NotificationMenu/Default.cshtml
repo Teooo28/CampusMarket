@@ -48,7 +48,7 @@
                        class="list-group-item list-group-item-action py-2 px-3 @(n.IsRead ? "" : "bg-primary-subtle")">
                         <div class="small @(n.IsRead ? "" : "fw-semibold")">@n.Message</div>
                         <div class="text-muted" style="font-size: 0.75rem;">
-                            @n.CreatedAt.ToLocalTime().ToString("dd MMM, HH:mm")
+                            @n.CreatedAt.ToAppTime().ToString("dd MMM, HH:mm")
                         </div>
                     </a>
                 }
