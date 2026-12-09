@@ -14,6 +14,7 @@
         <a class="nav-link dropdown-toggle text-light" href="#" id="userDropdown" role="button"
            data-bs-toggle="dropdown" aria-expanded="false">
             <i class="bi bi-person-circle me-1"></i>@(User.FindFirst(AppClaims.Username)?.Value ?? User.Identity?.Name)
+            @await Component.InvokeAsync("PendingReservationsCount")
         </a>
         <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userDropdown">
             <li>
@@ -40,6 +41,7 @@
                 <li>
                     <a class="dropdown-item" asp-area="" asp-controller="Reservations" asp-action="Received">
                         <i class="bi bi-inbox me-2"></i>Reservations Received
+                        @await Component.InvokeAsync("PendingReservationsCount")
                     </a>
                 </li>
             }
