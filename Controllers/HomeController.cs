@@ -64,6 +64,11 @@ namespace CampusMarket.Controllers
             {
                 CatalogSortOrder.PriceAsc => query.OrderBy(l => l.Price).ThenByDescending(l => l.CreatedAt).ThenBy(l => l.Id),
                 CatalogSortOrder.PriceDesc => query.OrderByDescending(l => l.Price).ThenByDescending(l => l.CreatedAt).ThenBy(l => l.Id),
+                // Best average first; with the same average, the listing with more ratings comes first.
+                // Listings without ratings have AverageRating = 0, so they end up last.
+                CatalogSortOrder.RatingDesc => query.OrderByDescending(l => l.AverageRating)
+                    .ThenByDescending(l => l.Reviews.Count(r => r.Rating.HasValue))
+                    .ThenByDescending(l => l.CreatedAt).ThenBy(l => l.Id),
                 _ => query.OrderByDescending(l => l.CreatedAt).ThenBy(l => l.Id)
             };
 
