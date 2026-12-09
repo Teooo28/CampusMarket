@@ -1,0 +1,7 @@
+﻿@model int
+
+@* Nothing is drawn when there is no pending reservation *@
+@if (Model > 0)
+{
+    <span class="badge rounded-pill bg-danger ms-1" title="Pending reservations">@Model</span>
+}

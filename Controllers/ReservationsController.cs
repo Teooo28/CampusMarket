@@ -234,14 +234,6 @@ namespace CampusMarket.Controllers
                     TotalPrice = listing.Price * quantity,
                     ReservedAt = DateTime.UtcNow
                 });
-
-                // The seller finds out about the new reservation (saved together with it, in the same transaction)
-                _context.Notifications.Add(new Notification
-                {
-                    UserId = listing.SellerId,
-                    Message = Notification.Fit($"New reservation: {quantity} x '{listing.Title}'. Confirm or cancel it."),
-                    LinkUrl = Url.Action(nameof(Received), "Reservations")
-                });
             }
 
             if (problem != null)
