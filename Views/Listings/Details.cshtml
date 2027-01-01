@@ -39,7 +39,10 @@
 
             @if (Model.IsOwner)
             {
-                <div class="d-flex gap-2">
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="Faqs" asp-action="Manage" asp-route-listingId="@item.Id" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-question-circle me-1"></i>Manage FAQs
+                    </a>
                     <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning">
                         <i class="bi bi-pencil me-1"></i>Edit
                     </a>
@@ -336,11 +339,48 @@
         </div>
 
         <div class="card shadow-sm" id="faq-section">
-            <div class="card-header bg-white fw-bold">
-                <i class="bi bi-question-circle me-2 text-primary"></i>Frequently Asked Questions (FAQ)
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-bold">
+                    <i class="bi bi-question-circle me-2 text-primary"></i>Frequently Asked Questions (FAQ)
+                </span>
+                @if (Model.IsOwner)
+                {
+                    <a asp-controller="Faqs" asp-action="Manage" asp-route-listingId="@item.Id" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-pencil-square me-1"></i>Manage FAQs
+                    </a>
+                }
             </div>
-            <div class="card-body text-muted">
-                No FAQs have been added for this listing yet.
+            <div class="card-body">
+                @if (!item.Faqs.Any())
+                {
+                    <p class="text-muted mb-0">No FAQs have been added for this listing yet.</p>
+                }
+                else
+                {
+                    <div class="accordion accordion-flush" id="listingFaqAccordion">
+                        @foreach (var faq in item.Faqs.OrderBy(f => f.Id))
+                        {
+                            var headingId = $"faq-heading-{faq.Id}";
+                            var collapseId = $"faq-collapse-{faq.Id}";
+
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="@headingId">
+                                    <button class="accordion-button collapsed fw-semibold" type="button"
+                                            data-bs-toggle="collapse" data-bs-target="#@collapseId"
+                                            aria-expanded="false" aria-controls="@collapseId">
+                                        @faq.Question
+                                    </button>
+                                </h2>
+                                <div id="@collapseId" class="accordion-collapse collapse"
+                                     aria-labelledby="@headingId" data-bs-parent="#listingFaqAccordion">
+                                    <div class="accordion-body text-muted">
+                                        @faq.Answer
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
             </div>
         </div>
     </div>

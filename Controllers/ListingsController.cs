@@ -37,6 +37,7 @@ namespace CampusMarket.Controllers
                 .Include(l => l.Seller)
                 .Include(l => l.Reviews)
                     .ThenInclude(r => r.User)
+                .Include(l => l.Faqs)
                 .FirstOrDefaultAsync(l => l.Id == id);
 
             if (listing == null) return NotFound();
@@ -66,6 +67,7 @@ namespace CampusMarket.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var listings = await _context.Listings
                 .Include(l => l.Category)
+                .Include(l => l.Faqs)
                 .Where(l => l.SellerId == userId)
                 .OrderByDescending(l => l.CreatedAt)
                 .ToListAsync();
