@@ -1,0 +1,124 @@
+﻿@model CampusMarket.Models.ViewModels.ManageFaqsViewModel
+
+@{
+    ViewData["Title"] = $"Manage FAQs - {Model.ListingTitle}";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <h2 class="mb-1">
+            <i class="bi bi-question-circle text-primary me-2"></i>Manage FAQs
+        </h2>
+        <p class="text-muted mb-0">
+            Listing: <strong>@Model.ListingTitle</strong>
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Listings" asp-action="Details" asp-route-id="@Model.ListingId" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-eye me-1"></i>View Listing
+        </a>
+        <a asp-controller="Listings" asp-action="MyListings" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to My Listings
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white fw-bold">
+        <i class="bi bi-plus-circle me-2 text-primary"></i>Add a New Question &amp; Answer
+    </div>
+    <div class="card-body">
+        <form asp-controller="Faqs" asp-action="Create" method="post">
+            <input type="hidden" name="listingId" value="@Model.ListingId" />
+
+            <div class="mb-3">
+                <label asp-for="NewFaq.Question" class="form-label fw-semibold"></label>
+                <input asp-for="NewFaq.Question" class="form-control" maxlength="300"
+                       placeholder="e.g., Is pickup available on campus?" />
+                <span asp-validation-for="NewFaq.Question" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="NewFaq.Answer" class="form-label fw-semibold"></label>
+                <textarea asp-for="NewFaq.Answer" rows="3" class="form-control" maxlength="1000"
+                          placeholder="Provide a clear and helpful answer for potential buyers..."></textarea>
+                <span asp-validation-for="NewFaq.Answer" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>Add FAQ
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-bold">
+            <i class="bi bi-list-ul me-2 text-primary"></i>Existing FAQs
+        </span>
+        <span class="badge bg-secondary">@Model.Faqs.Count</span>
+    </div>
+    <div class="card-body">
+        @if (!Model.Faqs.Any())
+        {
+            <p class="text-muted mb-0">
+                No FAQs added yet. Add common questions and answers above to help buyers and the AI Product Assistant.
+            </p>
+        }
+        else
+        {
+            <div class="d-flex flex-column gap-3">
+                @foreach (var faq in Model.Faqs)
+                {
+                    <div class="border rounded p-3 bg-light">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h5 class="h6 fw-bold mb-0">@faq.Question</h5>
+                            <div class="d-flex gap-1 flex-shrink-0">
+                                <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2"
+                                        data-bs-toggle="collapse" data-bs-target="#edit-faq-@faq.Id">
+                                    <i class="bi bi-pencil me-1"></i>Edit
+                                </button>
+                                <form asp-controller="Faqs" asp-action="Delete" asp-route-id="@faq.Id" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">
+                                        <i class="bi bi-trash me-1"></i>Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <p class="mb-0 text-muted">@faq.Answer</p>
+
+                        <div class="collapse mt-3 pt-3 border-top" id="edit-faq-@faq.Id">
+                            <form asp-controller="Faqs" asp-action="Edit" asp-route-id="@faq.Id" method="post">
+                                <div class="mb-2">
+                                    <label class="form-label fw-semibold small">Question</label>
+                                    <input type="text" name="question" value="@faq.Question"
+                                           class="form-control form-control-sm" required maxlength="300" />
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label fw-semibold small">Answer</label>
+                                    <textarea name="answer" rows="2" class="form-control form-control-sm"
+                                              required maxlength="1000">@faq.Answer</textarea>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        <i class="bi bi-check-lg me-1"></i>Save Changes
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm"
+                                            data-bs-toggle="collapse" data-bs-target="#edit-faq-@faq.Id">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

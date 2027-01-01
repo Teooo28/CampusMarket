@@ -65,8 +65,11 @@ else
                             </div>
                         }
 
-                        @* position-relative z-2 keeps Edit and Delete above the card-wide link, so they stay clickable *@
-                        <div class="mt-auto d-flex gap-2 pt-2 border-top position-relative z-2">
+                        @* position-relative z-2 keeps FAQs, Edit and Delete above the card-wide link, so they stay clickable *@
+                        <div class="mt-auto d-flex flex-wrap gap-2 pt-2 border-top position-relative z-2">
+                            <a asp-controller="Faqs" asp-action="Manage" asp-route-listingId="@item.Id" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-question-circle me-1"></i>FAQs (@item.Faqs.Count)
+                            </a>
                             <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning">
                                 <i class="bi bi-pencil me-1"></i>Edit
                             </a>
